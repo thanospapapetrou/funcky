@@ -1,3 +1,0 @@
-numbers: "funcky:numbers"
-
-foo = numbers.add 1
