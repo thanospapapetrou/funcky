@@ -34,148 +34,148 @@ class ListsSpec extends BaseSpec {
         '"funcky:lists".head "ab"'                                                                                                                                                           || new FunckyCharacter(engine.context, 'a' as char)
     }
 
-//    @Unroll('Test head (runtime error, expression: #expression)')
-//    def 'Test head (runtime error)'(final String expression) {
-//        when:
-//        engine.eval(expression)
-//        then:
-//        final FunckyRuntimeException e = thrown()
-//        e.message
-//        e.message.startsWith(Lists.ERROR_HEAD)
-//        where:
-//        expression << ['"funcky:lists".head []', '"funcky:lists".head ""']
-//    }
-//
-//    @Unroll('Test tail (expression: #expression)')
-//    def 'Test tail'(final String expression, final FunckyValue result) {
-//        expect:
-//        engine.eval(expression) == result
-//        where:
-//        expression                                                                                                                                                                                                    || result
-//        '"funcky:commons".string "funcky:lists".tail'                                                                                                                                                                 || toFuncky('"funcky:lists".tail')
-//        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".tail)))'                                                                                      || TRUE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".type "funcky:lists".tail)))'                                                                                       || TRUE.apply(engine.context)
-//        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".tail))) ("funcky:types".element ("funcky:types".range ("funcky:types".type "funcky:lists".tail)))' || TRUE.apply(engine.context)
-//        '"funcky:lists".tail [0]'                                                                                                                                                                                     || toFuncky([])
-//        '"funcky:lists".tail [0, 1]'                                                                                                                                                                                  || toFuncky([1.0G])
-//        '"funcky:lists".tail "a"'                                                                                                                                                                                     || toFuncky('')
-//        '"funcky:lists".tail "ab"'                                                                                                                                                                                    || toFuncky('b')
-//    }
-//
-//    @Unroll('Test tail (runtime error, expression: #expression)')
-//    def 'Test tail (runtime error)'(final String expression) {
-//        when:
-//        engine.eval(expression)
-//        then:
-//        final FunckyRuntimeException e = thrown()
-//        e.message
-//        e.message.startsWith(Lists.ERROR_TAIL)
-//        where:
-//        expression << ['"funcky:lists".tail []', '"funcky:lists".tail ""']
-//    }
-//
-//    @Unroll('Test prepend (expression: #expression)')
-//    def 'Test prepend'(final String expression, final FunckyValue result) {
-//        expect:
-//        engine.eval(expression) == result
-//        where:
-//        expression                                                                                                                                                                                                                                 || result
-//        '"funcky:commons".string "funcky:lists".prepend'                                                                                                                                                                                           || toFuncky('"funcky:lists".prepend')
-//        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".prepend)))'                                                                                                                || TRUE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".domain ("funcky:types".range ("funcky:types".type "funcky:lists".prepend)))'                                                                                                                  || TRUE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".range ("funcky:types".type "funcky:lists".prepend))))'                                                                                          || TRUE.apply(engine.context)
-//        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".prepend))) ("funcky:types".domain ("funcky:types".range ("funcky:types".type "funcky:lists".prepend)))'                         || TRUE.apply(engine.context)
-//        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".prepend))) ("funcky:types".element ("funcky:types".range ("funcky:types".range ("funcky:types".type "funcky:lists".prepend))))' || TRUE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".domain ("funcky:types".type ("funcky:lists".prepend [])))'                                                                                                                                    || TRUE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".type ("funcky:lists".prepend []))))'                                                                                                            || TRUE.apply(engine.context)
-//        '"funcky:commons".equal ("funcky:types".domain ("funcky:types".type ("funcky:lists".prepend []))) ("funcky:types".element ("funcky:types".range ("funcky:types".type ("funcky:lists".prepend []))))'                                       || FALSE.apply(engine.context)
-//        '"funcky:types".type ("funcky:lists".prepend [0])'                                                                                                                                                                                         || FUNCTION(NUMBER, LIST(NUMBER)).apply(engine.context)
-//        '"funcky:types".type ("funcky:lists".prepend "")'                                                                                                                                                                                          || FUNCTION(CHARACTER, STRING).apply(engine.context)
-//        '"funcky:commons".string ("funcky:lists".prepend ("funcky:commons".error "foo"))'                                                                                                                                                          || toFuncky('"funcky:lists".prepend ("funcky:commons".error "foo")')
-//        '"funcky:lists".prepend [] 0'                                                                                                                                                                                                              || toFuncky([0.0G])
-//        '"funcky:lists".prepend [1] 0'                                                                                                                                                                                                             || toFuncky([0.0G, 1.0G])
-//        '"funcky:lists".prepend "" \'a\''                                                                                                                                                                                                          || toFuncky('a')
-//        '"funcky:lists".prepend "b" \'a\''                                                                                                                                                                                                         || toFuncky('ab')
-//    }
-//
-//    @Unroll('Test append (expression: #expression)')
-//    def 'Test append'(final String expression, final FunckyValue result) {
-//        expect:
-//        engine.eval(expression) == result
-//        where:
-//        expression                                                                                                                                                                                                                               || result
-//        '"funcky:lists".empty ("funcky:commons".string "funcky:lists".append)'                                                                                                                                                                   || FALSE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".append)))'                                                                                                               || TRUE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".domain ("funcky:types".range ("funcky:types".type "funcky:lists".append)))'                                                                                                                 || TRUE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".range ("funcky:types".type "funcky:lists".append))))'                                                                                         || TRUE.apply(engine.context)
-//        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".append))) ("funcky:types".domain ("funcky:types".range ("funcky:types".type "funcky:lists".append)))'                         || TRUE.apply(engine.context)
-//        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".append))) ("funcky:types".element ("funcky:types".range ("funcky:types".range ("funcky:types".type "funcky:lists".append))))' || TRUE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".domain ("funcky:types".type ("funcky:lists".append [])))'                                                                                                                                   || TRUE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".type ("funcky:lists".append []))))'                                                                                                           || TRUE.apply(engine.context)
-//        '"funcky:commons".equal ("funcky:types".domain ("funcky:types".type ("funcky:lists".append []))) ("funcky:types".element ("funcky:types".range ("funcky:types".type ("funcky:lists".append []))))'                                       || FALSE.apply(engine.context)
-//        '"funcky:types".type ("funcky:lists".append [0])'                                                                                                                                                                                        || FUNCTION(NUMBER, LIST(NUMBER)).apply(engine.context)
-//        '"funcky:types".type ("funcky:lists".append "")'                                                                                                                                                                                         || FUNCTION(CHARACTER, STRING).apply(engine.context)
-//        '"funcky:lists".empty ("funcky:commons".string ("funcky:lists".append ("funcky:commons".error "foo")))'                                                                                                                                  || FALSE.apply(engine.context)
-//        '"funcky:lists".append [] 0'                                                                                                                                                                                                             || toFuncky([0.0G])
-//        '"funcky:lists".append [1] 0'                                                                                                                                                                                                            || toFuncky([1.0G, 0.0G])
-//        '"funcky:lists".append "" \'a\''                                                                                                                                                                                                         || toFuncky('a')
-//        '"funcky:lists".append "b" \'a\''                                                                                                                                                                                                        || toFuncky('ba')
-//    }
-//
-//    @Unroll('Test concat (expression: #expression)')
-//    def 'Test concat'(final String expression, final FunckyValue result) {
-//        expect:
-//        engine.eval(expression) == result
-//        where:
-//        expression                                                                                                                                                                                                                                || result
-//        '"funcky:lists".empty ("funcky:commons".string "funcky:lists".concat)'                                                                                                                                                                    || FALSE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".concat)))'                                                                                                                || TRUE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".domain ("funcky:types".range ("funcky:types".type "funcky:lists".concat))))'                                                                                         || TRUE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".range ("funcky:types".type "funcky:lists".concat))))'                                                                                          || TRUE.apply(engine.context)
-//        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".concat))) ("funcky:types".element ("funcky:types".domain ("funcky:types".range ("funcky:types".type "funcky:lists".concat))))' || TRUE.apply(engine.context)
-//        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".concat))) ("funcky:types".element ("funcky:types".range ("funcky:types".range ("funcky:types".type "funcky:lists".concat))))'  || TRUE.apply(engine.context)
-//        '"funcky:types".type ("funcky:lists".concat [0])'                                                                                                                                                                                         || FUNCTION(LIST(NUMBER), LIST(NUMBER)).apply(engine.context)
-//        '"funcky:types".type ("funcky:lists".concat "")'                                                                                                                                                                                          || FUNCTION(STRING, STRING).apply(engine.context)
-//        '"funcky:lists".empty ("funcky:commons".string ("funcky:lists".concat ("funcky:commons".error "foo")))'                                                                                                                                   || FALSE.apply(engine.context)
-//        '"funcky:lists".concat [] []'                                                                                                                                                                                                             || toFuncky([])
-//        '"funcky:lists".concat [] [0]'                                                                                                                                                                                                            || toFuncky([0.0G])
-//        '"funcky:lists".concat [0] []'                                                                                                                                                                                                            || toFuncky([0.0G])
-//        '"funcky:lists".concat [0] [1]'                                                                                                                                                                                                           || toFuncky([0.0G, 1.0G])
-//        '"funcky:lists".concat "" ""'                                                                                                                                                                                                             || toFuncky('')
-//        '"funcky:lists".concat "" "a"'                                                                                                                                                                                                            || toFuncky('a')
-//        '"funcky:lists".concat "a" ""'                                                                                                                                                                                                            || toFuncky('a')
-//        '"funcky:lists".concat "a" "b"'                                                                                                                                                                                                           || toFuncky('ab')
-//    }
-//
-//    @Unroll('Test singleton (expression: #expression)')
-//    def 'Test singleton'(final String expression, final FunckyValue result) {
-//        expect:
-//        engine.eval(expression) == result
-//        where:
-//        expression                                                                                                                                                                                     || result
-//        '"funcky:lists".empty ("funcky:commons".string "funcky:lists".singleton)'                                                                                                                      || FALSE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".domain ("funcky:types".type "funcky:lists".singleton))'                                                                                           || TRUE.apply(engine.context)
-//        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".type "funcky:lists".singleton)))'                                                                   || TRUE.apply(engine.context)
-//        '"funcky:commons".equal ("funcky:types".domain ("funcky:types".type "funcky:lists".singleton)) ("funcky:types".element ("funcky:types".range ("funcky:types".type "funcky:lists".singleton)))' || TRUE.apply(engine.context)
-//        '"funcky:lists".singleton 0'                                                                                                                                                                   || toFuncky([0.0G])
-//        '"funcky:lists".singleton \'a\''                                                                                                                                                               || toFuncky('a')
-//    }
-//
-//    @Unroll('Test empty (expression: #expression)')
-//    def 'Test empty'(final String expression, final FunckyValue result) {
-//        expect:
-//        engine.eval(expression) == result
-//        where:
-//        expression                                                                                                                || result
-//        '"funcky:commons".string "funcky:lists".empty'                                                                            || toFuncky('"funcky:commons".equal []')
-//        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".empty)))' || TRUE.apply(engine.context)
-//        '"funcky:types".range ("funcky:types".type "funcky:lists".empty)'                                                         || BOOLEAN.apply(engine.context)
-//        '"funcky:lists".empty []'                                                                                                 || TRUE.apply(engine.context)
-//        '"funcky:lists".empty [0]'                                                                                                || FALSE.apply(engine.context)
-//        '"funcky:lists".empty ""'                                                                                                 || TRUE.apply(engine.context)
-//        '"funcky:lists".empty "a"'                                                                                                || FALSE.apply(engine.context)
-//    }
-//
+    @Unroll('Test head (runtime error, expression: #expression)')
+    def 'Test head (runtime error)'(final String expression) {
+        when:
+        engine.eval(expression)
+        then:
+        final FunckyRuntimeException e = thrown()
+        e.message
+        e.message.startsWith(Lists.ERROR_HEAD)
+        where:
+        expression << ['"funcky:lists".head []', '"funcky:lists".head ""']
+    }
+
+    @Unroll('Test tail (expression: #expression)')
+    def 'Test tail'(final String expression, final FunckyValue result) {
+        expect:
+        engine.eval(expression) == result
+        where:
+        expression                                                                                                                                                                                                    || result
+        '"funcky:commons".string "funcky:lists".tail'                                                                                                                                                                 || toFuncky('"funcky:lists".tail')
+        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".tail)))'                                                                                      || TRUE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".type "funcky:lists".tail)))'                                                                                       || TRUE.apply(engine.context)
+        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".tail))) ("funcky:types".element ("funcky:types".range ("funcky:types".type "funcky:lists".tail)))' || TRUE.apply(engine.context)
+        '"funcky:lists".tail [0]'                                                                                                                                                                                     || toFuncky([])
+        '"funcky:lists".tail [0, 1]'                                                                                                                                                                                  || toFuncky([1.0G])
+        '"funcky:lists".tail "a"'                                                                                                                                                                                     || toFuncky('')
+        '"funcky:lists".tail "ab"'                                                                                                                                                                                    || toFuncky('b')
+    }
+
+    @Unroll('Test tail (runtime error, expression: #expression)')
+    def 'Test tail (runtime error)'(final String expression) {
+        when:
+        engine.eval(expression)
+        then:
+        final FunckyRuntimeException e = thrown()
+        e.message
+        e.message.startsWith(Lists.ERROR_TAIL)
+        where:
+        expression << ['"funcky:lists".tail []', '"funcky:lists".tail ""']
+    }
+
+    @Unroll('Test prepend (expression: #expression)')
+    def 'Test prepend'(final String expression, final FunckyValue result) {
+        expect:
+        engine.eval(expression) == result
+        where:
+        expression                                                                                                                                                                                                                                 || result
+        '"funcky:commons".string "funcky:lists".prepend'                                                                                                                                                                                           || toFuncky('"funcky:lists".prepend')
+        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".prepend)))'                                                                                                                || TRUE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".domain ("funcky:types".range ("funcky:types".type "funcky:lists".prepend)))'                                                                                                                  || TRUE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".range ("funcky:types".type "funcky:lists".prepend))))'                                                                                          || TRUE.apply(engine.context)
+        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".prepend))) ("funcky:types".domain ("funcky:types".range ("funcky:types".type "funcky:lists".prepend)))'                         || TRUE.apply(engine.context)
+        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".prepend))) ("funcky:types".element ("funcky:types".range ("funcky:types".range ("funcky:types".type "funcky:lists".prepend))))' || TRUE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".domain ("funcky:types".type ("funcky:lists".prepend [])))'                                                                                                                                    || TRUE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".type ("funcky:lists".prepend []))))'                                                                                                            || TRUE.apply(engine.context)
+        '"funcky:commons".equal ("funcky:types".domain ("funcky:types".type ("funcky:lists".prepend []))) ("funcky:types".element ("funcky:types".range ("funcky:types".type ("funcky:lists".prepend []))))'                                       || FALSE.apply(engine.context)
+        '"funcky:types".type ("funcky:lists".prepend [0])'                                                                                                                                                                                         || FUNCTION(NUMBER, LIST(NUMBER)).apply(engine.context)
+        '"funcky:types".type ("funcky:lists".prepend "")'                                                                                                                                                                                          || FUNCTION(CHARACTER, STRING).apply(engine.context)
+        '"funcky:commons".string ("funcky:lists".prepend ("funcky:commons".error "foo"))'                                                                                                                                                          || toFuncky('"funcky:lists".prepend ("funcky:commons".error "foo")')
+        '"funcky:lists".prepend [] 0'                                                                                                                                                                                                              || toFuncky([0.0G])
+        '"funcky:lists".prepend [1] 0'                                                                                                                                                                                                             || toFuncky([0.0G, 1.0G])
+        '"funcky:lists".prepend "" \'a\''                                                                                                                                                                                                          || toFuncky('a')
+        '"funcky:lists".prepend "b" \'a\''                                                                                                                                                                                                         || toFuncky('ab')
+    }
+
+    @Unroll('Test append (expression: #expression)')
+    def 'Test append'(final String expression, final FunckyValue result) {
+        expect:
+        engine.eval(expression) == result
+        where:
+        expression                                                                                                                                                                                                                               || result
+        '"funcky:lists".empty ("funcky:commons".string "funcky:lists".append)'                                                                                                                                                                   || FALSE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".append)))'                                                                                                               || TRUE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".domain ("funcky:types".range ("funcky:types".type "funcky:lists".append)))'                                                                                                                 || TRUE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".range ("funcky:types".type "funcky:lists".append))))'                                                                                         || TRUE.apply(engine.context)
+        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".append))) ("funcky:types".domain ("funcky:types".range ("funcky:types".type "funcky:lists".append)))'                         || TRUE.apply(engine.context)
+        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".append))) ("funcky:types".element ("funcky:types".range ("funcky:types".range ("funcky:types".type "funcky:lists".append))))' || TRUE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".domain ("funcky:types".type ("funcky:lists".append [])))'                                                                                                                                   || TRUE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".type ("funcky:lists".append []))))'                                                                                                           || TRUE.apply(engine.context)
+        '"funcky:commons".equal ("funcky:types".domain ("funcky:types".type ("funcky:lists".append []))) ("funcky:types".element ("funcky:types".range ("funcky:types".type ("funcky:lists".append []))))'                                       || FALSE.apply(engine.context)
+        '"funcky:types".type ("funcky:lists".append [0])'                                                                                                                                                                                        || FUNCTION(NUMBER, LIST(NUMBER)).apply(engine.context)
+        '"funcky:types".type ("funcky:lists".append "")'                                                                                                                                                                                         || FUNCTION(CHARACTER, STRING).apply(engine.context)
+        '"funcky:lists".empty ("funcky:commons".string ("funcky:lists".append ("funcky:commons".error "foo")))'                                                                                                                                  || FALSE.apply(engine.context)
+        '"funcky:lists".append [] 0'                                                                                                                                                                                                             || toFuncky([0.0G])
+        '"funcky:lists".append [1] 0'                                                                                                                                                                                                            || toFuncky([1.0G, 0.0G])
+        '"funcky:lists".append "" \'a\''                                                                                                                                                                                                         || toFuncky('a')
+        '"funcky:lists".append "b" \'a\''                                                                                                                                                                                                        || toFuncky('ba')
+    }
+
+    @Unroll('Test concat (expression: #expression)')
+    def 'Test concat'(final String expression, final FunckyValue result) {
+        expect:
+        engine.eval(expression) == result
+        where:
+        expression                                                                                                                                                                                                                                || result
+        '"funcky:lists".empty ("funcky:commons".string "funcky:lists".concat)'                                                                                                                                                                    || FALSE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".concat)))'                                                                                                                || TRUE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".domain ("funcky:types".range ("funcky:types".type "funcky:lists".concat))))'                                                                                         || TRUE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".range ("funcky:types".type "funcky:lists".concat))))'                                                                                          || TRUE.apply(engine.context)
+        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".concat))) ("funcky:types".element ("funcky:types".domain ("funcky:types".range ("funcky:types".type "funcky:lists".concat))))' || TRUE.apply(engine.context)
+        '"funcky:commons".equal ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".concat))) ("funcky:types".element ("funcky:types".range ("funcky:types".range ("funcky:types".type "funcky:lists".concat))))'  || TRUE.apply(engine.context)
+        '"funcky:types".type ("funcky:lists".concat [0])'                                                                                                                                                                                         || FUNCTION(LIST(NUMBER), LIST(NUMBER)).apply(engine.context)
+        '"funcky:types".type ("funcky:lists".concat "")'                                                                                                                                                                                          || FUNCTION(STRING, STRING).apply(engine.context)
+        '"funcky:lists".empty ("funcky:commons".string ("funcky:lists".concat ("funcky:commons".error "foo")))'                                                                                                                                   || FALSE.apply(engine.context)
+        '"funcky:lists".concat [] []'                                                                                                                                                                                                             || toFuncky([])
+        '"funcky:lists".concat [] [0]'                                                                                                                                                                                                            || toFuncky([0.0G])
+        '"funcky:lists".concat [0] []'                                                                                                                                                                                                            || toFuncky([0.0G])
+        '"funcky:lists".concat [0] [1]'                                                                                                                                                                                                           || toFuncky([0.0G, 1.0G])
+        '"funcky:lists".concat "" ""'                                                                                                                                                                                                             || toFuncky('')
+        '"funcky:lists".concat "" "a"'                                                                                                                                                                                                            || toFuncky('a')
+        '"funcky:lists".concat "a" ""'                                                                                                                                                                                                            || toFuncky('a')
+        '"funcky:lists".concat "a" "b"'                                                                                                                                                                                                           || toFuncky('ab')
+    }
+
+    @Unroll('Test singleton (expression: #expression)')
+    def 'Test singleton'(final String expression, final FunckyValue result) {
+        expect:
+        engine.eval(expression) == result
+        where:
+        expression                                                                                                                                                                                     || result
+        '"funcky:lists".empty ("funcky:commons".string "funcky:lists".singleton)'                                                                                                                      || FALSE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".domain ("funcky:types".type "funcky:lists".singleton))'                                                                                           || TRUE.apply(engine.context)
+        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".range ("funcky:types".type "funcky:lists".singleton)))'                                                                   || TRUE.apply(engine.context)
+        '"funcky:commons".equal ("funcky:types".domain ("funcky:types".type "funcky:lists".singleton)) ("funcky:types".element ("funcky:types".range ("funcky:types".type "funcky:lists".singleton)))' || TRUE.apply(engine.context)
+        '"funcky:lists".singleton 0'                                                                                                                                                                   || toFuncky([0.0G])
+        '"funcky:lists".singleton \'a\''                                                                                                                                                               || toFuncky('a')
+    }
+
+    @Unroll('Test empty (expression: #expression)')
+    def 'Test empty'(final String expression, final FunckyValue result) {
+        expect:
+        engine.eval(expression) == result
+        where:
+        expression                                                                                                                || result
+        '"funcky:commons".string "funcky:lists".empty'                                                                            || toFuncky('"funcky:commons".equal []')
+        '"funcky:types".typeVariable ("funcky:types".element ("funcky:types".domain ("funcky:types".type "funcky:lists".empty)))' || TRUE.apply(engine.context)
+        '"funcky:types".range ("funcky:types".type "funcky:lists".empty)'                                                         || BOOLEAN.apply(engine.context)
+        '"funcky:lists".empty []'                                                                                                 || TRUE.apply(engine.context)
+        '"funcky:lists".empty [0]'                                                                                                || FALSE.apply(engine.context)
+        '"funcky:lists".empty ""'                                                                                                 || TRUE.apply(engine.context)
+        '"funcky:lists".empty "a"'                                                                                                || FALSE.apply(engine.context)
+    }
+
 //    @Unroll('Test size (expression: #expression)')
 //    def 'Test size'(final String expression, final FunckyValue result) {
 //        expect:
