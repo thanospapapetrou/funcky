@@ -1,3 +1,5 @@
+jrunscript -cp ./target/funcky-1.0.0-SNAPSHOT.jar -l funcky
+
 test with URLs from CLI
 add description when throwing IOException as compilation exception?
 run tests with http and https scripts
