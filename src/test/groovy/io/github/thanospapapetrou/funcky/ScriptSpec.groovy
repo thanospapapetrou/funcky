@@ -1,8 +1,5 @@
 package io.github.thanospapapetrou.funcky
 
-import io.github.thanospapapetrou.funcky.runtime.FunckyNumber
-import spock.lang.Unroll
-
 class ScriptSpec extends BaseSpec {
 // TODO
 //    @Unroll('Test evaluate script (script: #script, arguments: #arguments)')

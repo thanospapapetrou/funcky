@@ -34,7 +34,7 @@ class InfoSpec extends BaseSpec {
         engine.eval(expression) == result
         where:
         expression                                        || result
-        '"funcky:info".engineVersion'                     || toFuncky('1.1.0-SNAPSHOT')
+        '"funcky:info".engineVersion'                     || toFuncky('1.0.0-SNAPSHOT')
         '"funcky:types".type "funcky:info".engineVersion' || STRING.apply(engine.context)
     }
 

@@ -1,3 +1,10 @@
+Do not print info log when running script like
+    $ java -jar ./target/funcky-1.0.0-SNAPSHOT.jar ./src/test/resources/average.funcky 1 5
+    Dec 22, 2026 12:17:25 AM io.github.thanospapapetrou.funcky.FunckyEngine compile
+    INFO: Compilation finished in 534 ms
+    Dec 22, 2026 12:17:26 AM io.github.thanospapapetrou.funcky.FunckyEngine eval
+    INFO: Evaluation finished in 1457 ms
+
 test with URLs from CLI
 add description when throwing IOException as compilation exception?
 run tests with http and https scripts
