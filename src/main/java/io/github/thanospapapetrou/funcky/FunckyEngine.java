@@ -1,24 +1,50 @@
 package io.github.thanospapapetrou.funcky;
 
 import java.io.Reader;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayDeque;
+import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
-import javax.script.Bindings;
+import javax.script.AbstractScriptEngine;
 import javax.script.Compilable;
 import javax.script.CompiledScript;
 import javax.script.Invocable;
 import javax.script.ScriptContext;
-import javax.script.ScriptEngine;
 import javax.script.ScriptException;
+import javax.script.SimpleBindings;
 
-public class FunckyEngine implements ScriptEngine, Compilable, Invocable {
+import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
+import io.github.thanospapapetrou.funcky.compiler.tokenizer.TokenType;
+import io.github.thanospapapetrou.funcky.compiler.tokenizer.Tokenizer;
+import io.github.thanospapapetrou.funcky.runtime.FunckyNumber;
+import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
+
+public class FunckyEngine extends AbstractScriptEngine implements Compilable, Invocable {
     public static final String PARAMETER_EXTENSIONS = "io.github.thanospapapetrou.funcky.extensions";
     public static final String PARAMETER_MIME_TYPES = "io.github.thanospapapetrou.funcky.mime_types";
     public static final String PARAMETER_THREADING = "THREADING";
+    private static final Logger LOGGER = Logger.getLogger(FunckyEngine.class.getName());
+    private static final String MESSAGE_COMPILATION = "Compilation finished in %1$d ms";
 
     private final FunckyFactory factory;
+    private final Tokenizer tokenizer;
+    private final Clock clock;
 
-    public FunckyEngine(final FunckyFactory factory) {
+    FunckyEngine(final FunckyFactory factory) {
+        this(factory, Clock.systemUTC());
+    }
+
+    private FunckyEngine(final FunckyFactory factory, final Clock clock) {
+        this(factory, new Tokenizer(clock), clock);
+    }
+
+    private FunckyEngine(final FunckyFactory factory, final Tokenizer tokenizer, final Clock clock) {
         this.factory = factory;
+        this.tokenizer = tokenizer;
+        this.clock = clock;
     }
 
     @Override
@@ -27,7 +53,17 @@ public class FunckyEngine implements ScriptEngine, Compilable, Invocable {
     }
 
     @Override
-    public CompiledScript compile(final String expression) throws ScriptException {
+    public SimpleBindings createBindings() {
+        return new SimpleBindings();
+    }
+
+    @Override
+    public FunckyExpression<?> compile(final String expression) throws ScriptException {
+        final Instant start = clock.instant();
+        System.out.println(tokenizer.tokenize(expression).stream()
+                .filter(token -> token.type() != TokenType.COMMENT)
+                .collect(Collectors.toCollection(ArrayDeque::new)).toString()); // TODO
+        LOGGER.info(MESSAGE_COMPILATION.formatted(Duration.between(start, clock.instant()).toMillis()));
         return null;
     }
 
@@ -37,87 +73,34 @@ public class FunckyEngine implements ScriptEngine, Compilable, Invocable {
     }
 
     @Override
-    public Object eval(final String expression, final ScriptContext context) throws ScriptException {
+    public FunckyValue<?> eval(final String expression, final ScriptContext context) throws ScriptException {
+        return compile(expression).eval(context);
+    }
+
+    @Override
+    public FunckyValue<FunckyNumber> eval(final Reader script, final ScriptContext context) throws ScriptException {
         return null; // TODO
     }
 
     @Override
-    public Object eval(final Reader script, final ScriptContext context) throws ScriptException {
+    public Object invokeMethod(final Object object, final String method, final Object... arguments)
+            throws ScriptException, NoSuchMethodException {
         return null; // TODO
     }
 
     @Override
-    public Object eval(String script) throws ScriptException {
-        return null;
+    public Object invokeFunction(final String function, final Object... arguments)
+            throws ScriptException, NoSuchMethodException {
+        return null; // TODO
     }
 
     @Override
-    public Object eval(Reader reader) throws ScriptException {
-        return null;
+    public <T> T getInterface(final Class<T> clazz) {
+        return null; // TODO
     }
 
     @Override
-    public Object eval(String script, Bindings n) throws ScriptException {
-        return null;
-    }
-
-    @Override
-    public Object eval(Reader reader, Bindings n) throws ScriptException {
-        return null;
-    }
-
-    @Override
-    public void put(String key, Object value) {
-
-    }
-
-    @Override
-    public Object get(String key) {
-        return null;
-    }
-
-    @Override
-    public Bindings getBindings(int scope) {
-        return null;
-    }
-
-    @Override
-    public void setBindings(Bindings bindings, int scope) {
-
-    }
-
-    @Override
-    public Bindings createBindings() {
-        return null;
-    }
-
-    @Override
-    public ScriptContext getContext() {
-        return null;
-    }
-
-    @Override
-    public void setContext(ScriptContext context) {
-
-    }
-
-    @Override
-    public Object invokeMethod(Object thiz, String name, Object... args) throws ScriptException, NoSuchMethodException {
-        return null;
-    }
-
-    @Override
-    public Object invokeFunction(String name, Object... args) throws ScriptException, NoSuchMethodException {
-        return null;
-    }
-
-    @Override
-    public <T> T getInterface(Class<T> clasz) {
-        return null;
-    }
-
-    @Override
-    public <T> T getInterface(Object thiz, Class<T> clasz) {
-        return null;
+    public <T> T getInterface(final Object object, final Class<T> clazz) {
+        return null; // TODO
     }
 }

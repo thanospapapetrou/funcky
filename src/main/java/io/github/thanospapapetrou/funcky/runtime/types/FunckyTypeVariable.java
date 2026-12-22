@@ -1,0 +1,36 @@
+package io.github.thanospapapetrou.funcky.runtime.types;
+
+import java.util.concurrent.atomic.AtomicInteger;
+
+import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
+
+public class FunckyTypeVariable<T> extends FunckyType<T> {
+    private static final AtomicInteger HASH = new AtomicInteger();
+    private static final String FORMAT = "$_%1$x";
+
+    private final int hash;
+
+    public FunckyTypeVariable() {
+        this(HASH.getAndIncrement());
+    }
+
+    private FunckyTypeVariable(final int hash) {
+        this.hash = hash;
+    }
+
+    @Override
+    public int compareTo(final FunckyValue<?> value) {
+        return (value instanceof FunckyTypeVariable<?> variable) ? Integer.compare(hash, variable.hash)
+                : super.compareTo(value);
+    }
+
+    @Override
+    public int hashCode() {
+        return hash;
+    }
+
+    @Override
+    public String toString() {
+        return FORMAT.formatted(hash);
+    }
+}
