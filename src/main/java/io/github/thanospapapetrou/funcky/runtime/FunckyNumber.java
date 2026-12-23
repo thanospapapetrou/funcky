@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 import io.github.thanospapapetrou.funcky.runtime.types.FunckySimpleType;
 
-public class FunckyNumber extends FunckyValue<FunckyNumber> {
+public final class FunckyNumber extends FunckyValue<FunckyNumber> {
     private final BigDecimal value;
 
     public FunckyNumber(final BigDecimal value) {

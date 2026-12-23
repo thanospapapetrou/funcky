@@ -10,7 +10,8 @@ import io.github.thanospapapetrou.funcky.FunckyEngine;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 
-public abstract class FunckyExpression<T extends FunckyValue<T>> extends CompiledScript {
+public abstract sealed class FunckyExpression<T extends FunckyValue<T>> extends CompiledScript
+        permits FunckyLiteral, FunckyReference, FunckyApplication {
     private final FunckyEngine engine;
     private final URI file;
     private final int line;

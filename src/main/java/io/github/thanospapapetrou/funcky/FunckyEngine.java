@@ -17,6 +17,7 @@ import javax.script.ScriptException;
 import javax.script.SimpleBindings;
 
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
+import io.github.thanospapapetrou.funcky.compiler.parser.Parser;
 import io.github.thanospapapetrou.funcky.compiler.tokenizer.TokenType;
 import io.github.thanospapapetrou.funcky.compiler.tokenizer.Tokenizer;
 import io.github.thanospapapetrou.funcky.runtime.FunckyNumber;
@@ -30,6 +31,7 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     private static final String MESSAGE_COMPILATION = "Compilation finished in %1$d ms";
 
     private final FunckyFactory factory;
+    private final Parser parser;
     private final Tokenizer tokenizer;
     private final Clock clock;
 
@@ -38,12 +40,9 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     }
 
     private FunckyEngine(final FunckyFactory factory, final Clock clock) {
-        this(factory, new Tokenizer(clock), clock);
-    }
-
-    private FunckyEngine(final FunckyFactory factory, final Tokenizer tokenizer, final Clock clock) {
         this.factory = factory;
-        this.tokenizer = tokenizer;
+        this.parser = new Parser(this, clock);
+        this.tokenizer = new Tokenizer(clock);
         this.clock = clock;
     }
 
@@ -60,11 +59,11 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     @Override
     public FunckyExpression<?> compile(final String expression) throws ScriptException {
         final Instant start = clock.instant();
-        System.out.println(tokenizer.tokenize(expression).stream()
+        final FunckyExpression<?> expr = parser.parse(tokenizer.tokenize(expression).stream()
                 .filter(token -> token.type() != TokenType.COMMENT)
-                .collect(Collectors.toCollection(ArrayDeque::new)).toString()); // TODO
+                .collect(Collectors.toCollection(ArrayDeque::new))); // TODO
         LOGGER.info(MESSAGE_COMPILATION.formatted(Duration.between(start, clock.instant()).toMillis()));
-        return null;
+        return expr;
     }
 
     @Override

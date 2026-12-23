@@ -2,10 +2,13 @@ package io.github.thanospapapetrou.funcky.runtime;
 
 import io.github.thanospapapetrou.funcky.runtime.types.FunckySimpleType;
 
-public class FunckyBoolean extends FunckyValue<FunckyBoolean> {
+public final class FunckyBoolean extends FunckyValue<FunckyBoolean> {
+    public static final FunckyBoolean FALSE = new FunckyBoolean(false);
+    public static final FunckyBoolean TRUE = new FunckyBoolean(true);
+
     private final boolean value;
 
-    public FunckyBoolean(final boolean value) {
+    private FunckyBoolean(final boolean value) {
         this.value = value;
     }
 

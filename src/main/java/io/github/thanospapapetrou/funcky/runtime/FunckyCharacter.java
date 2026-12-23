@@ -2,7 +2,7 @@ package io.github.thanospapapetrou.funcky.runtime;
 
 import io.github.thanospapapetrou.funcky.runtime.types.FunckySimpleType;
 
-public class FunckyCharacter extends FunckyValue<FunckyCharacter> {
+public final class FunckyCharacter extends FunckyValue<FunckyCharacter> {
     private final char value;
 
     public FunckyCharacter(final char value) {

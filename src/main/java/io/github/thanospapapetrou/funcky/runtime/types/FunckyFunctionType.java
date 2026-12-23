@@ -3,7 +3,7 @@ package io.github.thanospapapetrou.funcky.runtime.types;
 import io.github.thanospapapetrou.funcky.runtime.FunckyFunction;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 
-public class FunckyFunctionType<D extends FunckyValue<D>, R extends FunckyValue<R>>
+public final class FunckyFunctionType<D extends FunckyValue<D>, R extends FunckyValue<R>>
         extends FunckyType<FunckyFunction<D, R>> {
     private final FunckyType<D> domain;
     private final FunckyType<R> range;

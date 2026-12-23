@@ -1,3 +1,6 @@
+factory parameters should be in global scope
+logging should be controlled by global scope
+
 jrunscript -cp ./target/funcky-1.0.0-SNAPSHOT.jar -l funcky
 
 test with URLs from CLI

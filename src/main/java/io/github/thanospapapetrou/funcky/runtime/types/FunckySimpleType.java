@@ -8,7 +8,7 @@ import io.github.thanospapapetrou.funcky.runtime.FunckyCharacter;
 import io.github.thanospapapetrou.funcky.runtime.FunckyNumber;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 
-public class FunckySimpleType<T> extends FunckyType<T> {
+public final class FunckySimpleType<T extends FunckyValue<T>> extends FunckyType<T> {
     public static final FunckySimpleType<FunckyType<?>> TYPE = new FunckySimpleType<>("Type");
     public static final FunckySimpleType<FunckyBoolean> BOOLEAN = new FunckySimpleType<>("Boolean");
     public static final FunckySimpleType<FunckyNumber> NUMBER = new FunckySimpleType<>("Number");

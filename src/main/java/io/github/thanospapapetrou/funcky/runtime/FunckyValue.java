@@ -4,7 +4,8 @@ import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyLiteral;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 
-public abstract class FunckyValue<T extends FunckyValue<T>> implements Comparable<FunckyValue<?>> {
+public abstract sealed class FunckyValue<T extends FunckyValue<T>> implements Comparable<FunckyValue<?>>
+        permits FunckyType, FunckyBoolean, FunckyNumber, FunckyCharacter, FunckyFunction, FunckyList {
     public abstract FunckyType<T> getType();
 
     public FunckyExpression<T> toExpression() {

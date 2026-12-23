@@ -5,9 +5,13 @@ import java.util.stream.IntStream;
 
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 
-public class FunckyType<T> extends FunckyValue<FunckyType<?>> {
-    private static final List<Class<? extends FunckyType>> ORDERING = List.of(
-            FunckySimpleType.class
+public abstract sealed class FunckyType<T extends FunckyValue<T>> extends FunckyValue<FunckyType<?>>
+        permits FunckySimpleType, FunckyFunctionType, FunckyListType, FunckyTypeVariable {
+    private static final List<Class<?>> ORDERING = List.of(
+            FunckySimpleType.class,
+            FunckyFunctionType.class,
+            FunckyListType.class,
+            FunckyTypeVariable.class
     );
 
     private static int getOrder(final FunckyType<?> type) {

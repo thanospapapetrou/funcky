@@ -3,13 +3,12 @@ package io.github.thanospapapetrou.funcky.compiler.ast;
 import java.net.URI;
 
 import javax.script.ScriptContext;
-import javax.script.ScriptException;
 
 import io.github.thanospapapetrou.funcky.FunckyEngine;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 
-public class FunckyLiteral<T extends FunckyValue<T>> extends FunckyExpression<T> {
+public final class FunckyLiteral<T extends FunckyValue<T>> extends FunckyExpression<T> {
     private final FunckyValue<T> value;
 
     public FunckyLiteral(final FunckyEngine engine, final URI file, final int line, final int column,
@@ -24,7 +23,7 @@ public class FunckyLiteral<T extends FunckyValue<T>> extends FunckyExpression<T>
     }
 
     @Override
-    public FunckyValue<T> eval(final ScriptContext context) throws ScriptException {
+    public FunckyValue<T> eval(final ScriptContext context) {
         return value;
     }
 

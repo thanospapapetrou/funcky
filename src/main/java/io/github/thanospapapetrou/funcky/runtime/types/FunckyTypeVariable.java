@@ -4,7 +4,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 
-public class FunckyTypeVariable<T> extends FunckyType<T> {
+public final class FunckyTypeVariable<T extends FunckyValue<T>> extends FunckyType<T> {
     private static final AtomicInteger HASH = new AtomicInteger();
     private static final String FORMAT = "$_%1$x";
 

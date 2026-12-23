@@ -5,10 +5,11 @@ import java.net.URI;
 
 import javax.script.ScriptException;
 
+import io.github.thanospapapetrou.funcky.compiler.parser.exceptions.ParserException;
 import io.github.thanospapapetrou.funcky.compiler.tokenizer.exceptions.TokenizerException;
 
 public sealed class FunckyCompilationException extends ScriptException
-        permits TokenizerException {
+        permits TokenizerException, ParserException {
     public FunckyCompilationException(final IOException e) {
         super(e);
     }
