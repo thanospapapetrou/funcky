@@ -33,7 +33,7 @@ public final class FunckyApplication<D extends FunckyValue<D>, R extends FunckyV
     }
 
     @Override
-    public FunckyValue<R> eval(final ScriptContext context) throws ScriptException {
+    public FunckyValue<R> eval(final ScriptContext context) {
         // TODO return function.eval(context).apply(argument);
         return null;
     }

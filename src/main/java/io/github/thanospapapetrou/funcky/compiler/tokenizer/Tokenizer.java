@@ -19,8 +19,8 @@ import io.github.thanospapapetrou.funcky.compiler.tokenizer.exceptions.Unrecogni
 
 public class Tokenizer {
     private static final Logger LOGGER = Logger.getLogger(Tokenizer.class.getName());
-    private static final String MESSAGE_END = "Tokenized `%1$s` in %2$d ms";
-    private static final String MESSAGE_START = "Tokenizing `%1$s`...";
+    private static final String MESSAGE_END = "Tokenized %1$s in %2$d ms";
+    private static final String MESSAGE_START = "Tokenizing %1$s...";
     private static final String TOKEN = "%1$s %2$s %3$d %4$d";
 
     private final Clock clock;

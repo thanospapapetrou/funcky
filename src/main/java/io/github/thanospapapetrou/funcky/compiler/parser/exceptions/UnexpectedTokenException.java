@@ -11,7 +11,7 @@ public final class UnexpectedTokenException extends ParserException {
     private static final String MESSAGE = "Unexpected token %1$s, expected %2$s";
 
     public UnexpectedTokenException(final Token token, final SortedSet<TokenType> expected) {
-        super(String.format(MESSAGE, token, expected.stream()
+        super(MESSAGE.formatted(token, expected.stream()
                 .map(TokenType::toString)
                 .collect(Collectors.joining(DELIMITER))), token);
     }

@@ -11,6 +11,10 @@ public final class FunckyNumber extends FunckyValue<FunckyNumber> {
         this.value = value;
     }
 
+    public BigDecimal getValue() {
+        return value;
+    }
+
     @Override
     public FunckySimpleType<FunckyNumber> getType() {
         return FunckySimpleType.NUMBER;

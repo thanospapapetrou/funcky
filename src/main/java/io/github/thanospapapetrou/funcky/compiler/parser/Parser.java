@@ -57,8 +57,8 @@ public class Parser {
     private static final String IMPORT = "%1$sImport `%2$s` %3$s %4$d 1";
     private static final String INDENTATION = "  ";
     private static final Logger LOGGER = Logger.getLogger(Parser.class.getName());
-    private static final String MESSAGE_END = "Parsed `%1$s` in %2$d ms";
-    private static final String MESSAGE_START = "Parsing `%1$s`...";
+    private static final String MESSAGE_END = "Parsed %1$s in %2$d ms";
+    private static final String MESSAGE_START = "Parsing %1$s...";
     private static final String SCRIPT = "Script %1$s 1 1";
     private static final String TYPE_VARIABLE = "$_";
     private static final String UNEXPECTED_TOKEN = "Unexpected token `%1$s`";
@@ -75,12 +75,12 @@ public class Parser {
 
 
     //    private static void log(final FunckyScript script) {
-    //        LOGGER.finer(String.format(SCRIPT, script.getFile()));
+    //        LOGGER.finer(SCRIPT.formatted(script.getFile()));
     //        for (final FunckyImport imp : script.getImports()) {
-    //            LOGGER.finer(String.format(IMPORT, INDENTATION, imp, imp.file(), imp.line()));
+    //            LOGGER.finer(IMPORT.formatted(INDENTATION, imp, imp.file(), imp.line()));
     //        }
     //        for (final FunckyDefinition definition : script.getDefinitions()) {
-    //            LOGGER.finer(String.format(DEFINITION, INDENTATION, definition, definition.file(), definition.line()));
+    //            LOGGER.finer(DEFINITION.formatted(INDENTATION, definition, definition.file(), definition.line()));
     //            log(definition.expression(), 2);
     //        }
     //    } // TODO
@@ -91,7 +91,7 @@ public class Parser {
     }
 
     public FunckyExpression<?> parse(final Queue<Token> input) throws ParserException {
-        LOGGER.finer(String.format(MESSAGE_START, Linker.STDIN));
+        LOGGER.finer(MESSAGE_START.formatted(Linker.STDIN));
         final Instant start = clock.instant();
         final FunckyExpression<?> expression =
                 (peek(input, union(FIRST, Set.of(TokenType.EOL))).type() == TokenType.EOL)
@@ -105,7 +105,7 @@ public class Parser {
     }
 
     //    public FunckyScript parse(final Queue<Token> input, final URI file) {
-    //        LOGGER.finer(String.format(MESSAGE_START, file));
+    //        LOGGER.finer(MESSAGE_START.formatted(file));
     //        final Instant start = clock.instant();
     //        final FunckyScript script = new FunckyScript(engine, file);
     //        while (true) {
@@ -130,7 +130,7 @@ public class Parser {
     //                    break;
     //                case EOF:
     //                    log(script);
-    //                    LOGGER.finer(String.format(MESSAGE_END, file, Duration.between(start, clock.instant()).toMillis()));
+    //                    LOGGER.finer(MESSAGE_END.formatted(file, Duration.between(start, clock.instant()).toMillis()));
     //                    LOGGER.finer("");
     //                    return script;
     //            }

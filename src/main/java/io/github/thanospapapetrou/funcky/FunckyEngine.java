@@ -16,10 +16,13 @@ import javax.script.ScriptContext;
 import javax.script.ScriptException;
 import javax.script.SimpleBindings;
 
+import io.github.thanospapapetrou.funcky.compiler.FunckyCompilationException;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
 import io.github.thanospapapetrou.funcky.compiler.parser.Parser;
+import io.github.thanospapapetrou.funcky.compiler.parser.exceptions.ParserException;
 import io.github.thanospapapetrou.funcky.compiler.tokenizer.TokenType;
 import io.github.thanospapapetrou.funcky.compiler.tokenizer.Tokenizer;
+import io.github.thanospapapetrou.funcky.compiler.tokenizer.exceptions.UnrecognizedInputException;
 import io.github.thanospapapetrou.funcky.runtime.FunckyNumber;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 
@@ -57,7 +60,7 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     }
 
     @Override
-    public FunckyExpression<?> compile(final String expression) throws ScriptException {
+    public FunckyExpression<?> compile(final String expression) throws FunckyCompilationException {
         final Instant start = clock.instant();
         final FunckyExpression<?> expr = parser.parse(tokenizer.tokenize(expression).stream()
                 .filter(token -> token.type() != TokenType.COMMENT)
@@ -67,17 +70,17 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     }
 
     @Override
-    public CompiledScript compile(final Reader script) throws ScriptException {
+    public CompiledScript compile(final Reader script) throws FunckyCompilationException {
         return null;
     }
 
     @Override
-    public FunckyValue<?> eval(final String expression, final ScriptContext context) throws ScriptException {
+    public FunckyValue<?> eval(final String expression, final ScriptContext context) throws FunckyCompilationException {
         return compile(expression).eval(context);
     }
 
     @Override
-    public FunckyValue<FunckyNumber> eval(final Reader script, final ScriptContext context) throws ScriptException {
+    public FunckyNumber eval(final Reader script, final ScriptContext context) {
         return null; // TODO
     }
 

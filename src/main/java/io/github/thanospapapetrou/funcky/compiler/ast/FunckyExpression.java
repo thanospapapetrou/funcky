@@ -4,7 +4,6 @@ import java.net.URI;
 
 import javax.script.CompiledScript;
 import javax.script.ScriptContext;
-import javax.script.ScriptException;
 
 import io.github.thanospapapetrou.funcky.FunckyEngine;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
@@ -44,5 +43,5 @@ public abstract sealed class FunckyExpression<T extends FunckyValue<T>> extends 
     public abstract FunckyType<T> getType();
 
     @Override
-    public abstract FunckyValue<T> eval(final ScriptContext context) throws ScriptException;
+    public abstract FunckyValue<T> eval(final ScriptContext context);
 }

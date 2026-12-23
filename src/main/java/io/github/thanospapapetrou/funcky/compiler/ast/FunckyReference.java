@@ -3,7 +3,6 @@ package io.github.thanospapapetrou.funcky.compiler.ast;
 import java.net.URI;
 
 import javax.script.ScriptContext;
-import javax.script.ScriptException;
 
 import io.github.thanospapapetrou.funcky.FunckyEngine;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
@@ -25,7 +24,7 @@ public abstract sealed class FunckyReference<T extends FunckyValue<T>> extends F
     }
 
     @Override
-    public FunckyValue<T> eval(final ScriptContext context) throws ScriptException {
+    public FunckyValue<T> eval(final ScriptContext context) {
         return null; // TODO
     }
 
