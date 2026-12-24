@@ -43,5 +43,5 @@ public abstract sealed class FunckyExpression<T extends FunckyValue<T>> extends 
     public abstract FunckyType<T> getType();
 
     @Override
-    public abstract FunckyValue<T> eval(final ScriptContext context);
+    public abstract T eval(final ScriptContext context);
 }

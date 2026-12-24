@@ -70,7 +70,7 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     }
 
     @Override
-    public CompiledScript compile(final Reader script) throws FunckyCompilationException {
+    public FunckyExpression<FunckyNumber> compile(final Reader script) throws FunckyCompilationException {
         return null;
     }
 
@@ -80,8 +80,8 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     }
 
     @Override
-    public FunckyNumber eval(final Reader script, final ScriptContext context) {
-        return null; // TODO
+    public FunckyNumber eval(final Reader script, final ScriptContext context) throws FunckyCompilationException {
+        return compile(script).eval(context);
     }
 
     @Override

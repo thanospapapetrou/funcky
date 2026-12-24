@@ -19,6 +19,7 @@ public final class FunckyBoolean extends FunckyValue<FunckyBoolean> {
 
     @Override
     public int compareTo(final FunckyValue<?> value) {
+        this.getClass();
         return (value instanceof FunckyBoolean bool) ? Boolean.compare(this.value, bool.value) : super.compareTo(value);
     }
 

@@ -9,10 +9,10 @@ import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 
 public final class FunckyLiteral<T extends FunckyValue<T>> extends FunckyExpression<T> {
-    private final FunckyValue<T> value;
+    private final T value;
 
     public FunckyLiteral(final FunckyEngine engine, final URI file, final int line, final int column,
-            final FunckyValue<T> value) {
+            final T value) {
         super(engine, file, line, column);
         this.value = value;
     }
@@ -23,7 +23,7 @@ public final class FunckyLiteral<T extends FunckyValue<T>> extends FunckyExpress
     }
 
     @Override
-    public FunckyValue<T> eval(final ScriptContext context) {
+    public T eval(final ScriptContext context) {
         return value;
     }
 

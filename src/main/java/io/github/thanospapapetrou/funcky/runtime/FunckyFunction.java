@@ -14,7 +14,7 @@ public abstract non-sealed class FunckyFunction<D extends FunckyValue<D>, R exte
     }
 
     @Override
-    public abstract FunckyValue<R> apply(final FunckyExpression<D> argument);
+    public abstract R apply(final FunckyExpression<D> argument);
 
     @Override
     public FunckyFunctionType<D, R> getType() {

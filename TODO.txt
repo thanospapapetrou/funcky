@@ -1,3 +1,7 @@
+cleanup funcky
+add linker
+...
+
 factory parameters should be in global scope
 logging should be controlled by global scope
 

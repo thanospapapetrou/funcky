@@ -1,12 +1,18 @@
 package io.github.thanospapapetrou.funcky;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.URISyntaxException;
+import java.util.Arrays;
+import java.util.Map;
 import java.util.Optional;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import javax.script.ScriptContext;
 
 import io.github.thanospapapetrou.funcky.compiler.FunckyCompilationException;
 import io.github.thanospapapetrou.funcky.compiler.linker.Linker;
@@ -23,31 +29,34 @@ public class Funcky {
     private final FunckyEngine engine;
 
     public static void main(final String[] arguments) {
+        final Funcky funcky = new Funcky(arguments.length == 0);
         if (arguments.length == 0) {
-            configureLogger(Tokenizer.class, Level.FINEST);
-            configureLogger(Parser.class, Level.FINER);
-            configureLogger(Linker.class, Level.FINE);
-            configureLogger(FunckyEngine.class, Level.INFO);
-            configureLogger(FunckyFactory.class, Level.CONFIG);
-            configureLogger(Funcky.class, Level.WARNING); // TODO
-            new Funcky().readEvalPrintLoop();
+            funcky.readEvalPrintLoop();
         } else {
-            // new Funcky().runScript(arguments[0], Arrays.copyOfRange(arguments, 1, arguments.length)); TODO
+            funcky.runScript(arguments[0], Arrays.copyOfRange(arguments, 1, arguments.length));
         }
     }
 
-    public static void configureLogger(final Class<?> clazz, final Level level) {
-        final Logger logger = Logger.getLogger(clazz.getName());
-        logger.setLevel(level);
-        logger.setUseParentHandlers(false);
-        final ConsoleHandler handler = new ConsoleHandler();
-        handler.setLevel(level);
-        handler.setFormatter(new FunckyLogFormatter());
-        logger.addHandler(handler);
-    }
-
-    public Funcky() {
+    public Funcky(final boolean logging) {
         this(new FunckyFactory().getScriptEngine());
+        if (logging) {
+            Map.of(
+                    Tokenizer.class, Level.FINEST,
+                    Parser.class, Level.FINER,
+                    Linker.class, Level.FINE,
+                    FunckyEngine.class, Level.INFO,
+                    FunckyFactory.class, Level.CONFIG,
+                    Funcky.class, Level.WARNING
+            ).forEach((clazz, level) -> {
+                final Logger logger = Logger.getLogger(clazz.getName());
+                logger.setLevel(level);
+                logger.setUseParentHandlers(false);
+                final ConsoleHandler handler = new ConsoleHandler();
+                handler.setLevel(level);
+                handler.setFormatter(new FunckyLogFormatter());
+                logger.addHandler(handler);
+            });
+        }
     }
 
     private Funcky(final FunckyEngine engine) {
@@ -74,16 +83,15 @@ public class Funcky {
         }
     }
 
-//    private void runScript(final String script, final String... arguments) {
-//        try (final InputStreamReader reader = new InputStreamReader(engine.getLinker().canonicalize(Linker.STDIN,
-//                new URI(script)).toURL().openStream())) {
-//            engine.getContext().setAttribute(FunckyEngine.FILENAME, script, ScriptContext.ENGINE_SCOPE);
-//            engine.getContext().setAttribute(FunckyEngine.ARGV, arguments, ScriptContext.ENGINE_SCOPE);
-//            System.exit(engine.eval(reader, engine.getContext()).getValue().intValue());
-//        } catch (final FunckyCompilationException e) {
-//            LOGGER.log(Level.WARNING, e.getMessage(), e);
-//        } catch (final IOException | URISyntaxException e) {
-//            LOGGER.log(Level.SEVERE, String.format(ERROR_READING, script), e);
-//        }
-//    } TODO
+    private void runScript(final String script, final String... arguments) {
+        try (final InputStreamReader reader = new InputStreamReader(new File(script).toURI().toURL().openStream())) {
+            engine.getContext().setAttribute(FunckyEngine.FILENAME, script, ScriptContext.ENGINE_SCOPE);
+            engine.getContext().setAttribute(FunckyEngine.ARGV, arguments, ScriptContext.ENGINE_SCOPE);
+            System.exit(engine.eval(reader, engine.getContext()).getValue().intValue());
+        } catch (final FunckyCompilationException e) {
+            LOGGER.log(Level.WARNING, e.getMessage(), e);
+        } catch (final IOException e) {
+            LOGGER.log(Level.SEVERE, String.format(ERROR_READING, script), e);
+        }
+    }
 }

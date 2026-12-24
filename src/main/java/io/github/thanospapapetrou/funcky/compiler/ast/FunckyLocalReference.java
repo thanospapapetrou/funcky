@@ -20,12 +20,12 @@ public final class FunckyLocalReference<T extends FunckyValue<T>> extends Funcky
     }
 
     @Override
-    public FunckyValue<T> eval(final ScriptContext context) {
+    public T eval(final ScriptContext context) {
         return null; // TODO
     }
 
     @Override
     public String toString() {
-        return name; // TODO
+        return name;
     }
 }

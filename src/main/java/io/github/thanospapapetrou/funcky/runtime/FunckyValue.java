@@ -9,7 +9,7 @@ public abstract sealed class FunckyValue<T extends FunckyValue<T>> implements Co
     public abstract FunckyType<T> getType();
 
     public FunckyExpression<T> toExpression() {
-        return new FunckyLiteral<>(null, null, -1, -1, this);
+        return new FunckyLiteral<>(null, null, -1, -1, (T) this);
     }
 
     @Override
