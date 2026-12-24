@@ -5,17 +5,26 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Properties;
 
+import javax.script.ScriptContext;
 import javax.script.ScriptEngineFactory;
+import javax.script.SimpleBindings;
+import javax.script.SimpleScriptContext;
 
 public class FunckyFactory implements ScriptEngineFactory {
+    private static final ScriptContext CONTEXT = new SimpleScriptContext();
     private static final String DELIMITER_PARAMETER = ",";
     private static final String DELIMITER_STATEMENT = "\n";
-
-    private static final Properties PARAMETERS = new Properties();
+    private static final String PARAMETERS = "/funcky.properties";
 
     static {
-        try (final InputStream parameters = FunckyFactory.class.getResourceAsStream("/funcky.properties")) {
-            PARAMETERS.load(parameters);
+        CONTEXT.setBindings(new SimpleBindings(), ScriptContext.GLOBAL_SCOPE);
+        final Properties parameters = new Properties();
+        try (final InputStream input = FunckyFactory.class.getResourceAsStream(PARAMETERS)) {
+            parameters.load(input);
+            for (final Object key : parameters.keySet()) {
+                CONTEXT.setAttribute(key.toString(), parameters.getProperty(key.toString()).split(DELIMITER_PARAMETER),
+                        ScriptContext.GLOBAL_SCOPE);
+            }
         } catch (final IOException e) {
             throw new ExceptionInInitializerError(e);
         }
@@ -86,7 +95,7 @@ public class FunckyFactory implements ScriptEngineFactory {
     }
 
     private List<String> getParameters(final String key) {
-        final String parameters = PARAMETERS.getProperty(key);
-        return (parameters == null) ? List.of() : List.of(parameters.split(DELIMITER_PARAMETER));
+        final String[] parameters = (String[]) CONTEXT.getAttribute(key, ScriptContext.GLOBAL_SCOPE);
+        return (parameters == null) ? List.of() : List.of(parameters);
     }
 }
