@@ -1,6 +1,8 @@
 package io.github.thanospapapetrou.funcky;
 
+import java.io.File;
 import java.io.Reader;
+import java.net.URI;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -10,7 +12,6 @@ import java.util.stream.Collectors;
 
 import javax.script.AbstractScriptEngine;
 import javax.script.Compilable;
-import javax.script.CompiledScript;
 import javax.script.Invocable;
 import javax.script.ScriptContext;
 import javax.script.ScriptException;
@@ -18,11 +19,10 @@ import javax.script.SimpleBindings;
 
 import io.github.thanospapapetrou.funcky.compiler.FunckyCompilationException;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
+import io.github.thanospapapetrou.funcky.compiler.ast.FunckyScript;
 import io.github.thanospapapetrou.funcky.compiler.parser.Parser;
-import io.github.thanospapapetrou.funcky.compiler.parser.exceptions.ParserException;
 import io.github.thanospapapetrou.funcky.compiler.tokenizer.TokenType;
 import io.github.thanospapapetrou.funcky.compiler.tokenizer.Tokenizer;
-import io.github.thanospapapetrou.funcky.compiler.tokenizer.exceptions.UnrecognizedInputException;
 import io.github.thanospapapetrou.funcky.runtime.FunckyNumber;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 
@@ -70,8 +70,19 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     }
 
     @Override
-    public FunckyExpression<FunckyNumber> compile(final Reader script) throws FunckyCompilationException {
-        return null;
+    public FunckyScript compile(final Reader script) throws FunckyCompilationException {
+        return compile(script,
+                new File((String) getContext().getAttribute(FILENAME, ScriptContext.ENGINE_SCOPE)).toURI());
+        // TODO canonicalize file?
+    }
+
+    private FunckyScript compile(final Reader script, final URI file) throws FunckyCompilationException {
+        final Instant start = clock.instant();
+        final FunckyScript scr = parser.parse(tokenizer.tokenize(script, file).stream()
+                .filter(token -> token.type() != TokenType.COMMENT)
+                .collect(Collectors.toCollection(ArrayDeque::new)), file); // TODO
+        LOGGER.info(MESSAGE_COMPILATION.formatted(Duration.between(start, clock.instant()).toMillis()));
+        return scr;
     }
 
     @Override

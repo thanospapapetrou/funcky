@@ -18,11 +18,14 @@ import java.util.logging.Logger;
 
 import io.github.thanospapapetrou.funcky.FunckyEngine;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyApplication;
+import io.github.thanospapapetrou.funcky.compiler.ast.FunckyDefinition;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpandedReference;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
+import io.github.thanospapapetrou.funcky.compiler.ast.FunckyImport;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyLiteral;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyLocalReference;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyQualifiedReference;
+import io.github.thanospapapetrou.funcky.compiler.ast.FunckyScript;
 import io.github.thanospapapetrou.funcky.compiler.linker.Linker;
 import io.github.thanospapapetrou.funcky.compiler.parser.exceptions.InvalidUriException;
 import io.github.thanospapapetrou.funcky.compiler.parser.exceptions.ParserException;
@@ -30,7 +33,6 @@ import io.github.thanospapapetrou.funcky.compiler.parser.exceptions.UnexpectedTo
 import io.github.thanospapapetrou.funcky.compiler.tokenizer.Token;
 import io.github.thanospapapetrou.funcky.compiler.tokenizer.TokenType;
 import io.github.thanospapapetrou.funcky.runtime.FunckyCharacter;
-import io.github.thanospapapetrou.funcky.runtime.FunckyFunction;
 import io.github.thanospapapetrou.funcky.runtime.FunckyList;
 import io.github.thanospapapetrou.funcky.runtime.FunckyNumber;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
@@ -75,17 +77,6 @@ public class Parser {
     }
 
 
-    //    private static void log(final FunckyScript script) {
-    //        LOGGER.finer(SCRIPT.formatted(script.getFile()));
-    //        for (final FunckyImport imp : script.getImports()) {
-    //            LOGGER.finer(IMPORT.formatted(INDENTATION, imp, imp.file(), imp.line()));
-    //        }
-    //        for (final FunckyDefinition definition : script.getDefinitions()) {
-    //            LOGGER.finer(DEFINITION.formatted(INDENTATION, definition, definition.file(), definition.line()));
-    //            log(definition.expression(), 2);
-    //        }
-    //    } // TODO
-
     public Parser(final FunckyEngine engine, final Clock clock) {
         this.engine = engine;
         this.clock = clock;
@@ -105,38 +96,38 @@ public class Parser {
         return expression;
     }
 
-    //    public FunckyScript parse(final Queue<Token> input, final URI file) {
-    //        LOGGER.finer(MESSAGE_START.formatted(file));
-    //        final Instant start = clock.instant();
-    //        final FunckyScript script = new FunckyScript(engine, file);
-    //        while (true) {
-    //            final Token token = consume(input, Set.of(TokenType.SYMBOL, TokenType.EOL, TokenType.EOF));
-    //            switch (token.type()) {
-    //                case SYMBOL:
-    //                    if (consume(input, Set.of(TokenType.COLON, TokenType.SPACE)).type() == TokenType.COLON) {
-    //                        consume(input, TokenType.SPACE);
-    //                        final URI namespace = parseUri(consume(input, TokenType.STRING));
-    //                        consume(input, TokenType.EOL);
-    //                        script.getImports().add(new FunckyImport(token.file(), token.line(), token.value(), namespace));
-    //                    } else {
-    //                        consume(input, TokenType.EQUAL);
-    //                        consume(input, TokenType.SPACE);
-    //                        final FunckyExpression expression = parseComplexExpression(input, Set.of(TokenType.EOL));
-    //                        consume(input, TokenType.EOL);
-    //                        script.getDefinitions().add(new FunckyDefinition(token.file(), token.line(), token.value(),
-    //                                expression));
-    //                    }
-    //                    break;
-    //                case EOL:
-    //                    break;
-    //                case EOF:
-    //                    log(script);
-    //                    LOGGER.finer(MESSAGE_END.formatted(file, Duration.between(start, clock.instant()).toMillis()));
-    //                    LOGGER.finer("");
-    //                    return script;
-    //            }
-    //        }
-    //    } // tODO
+    public FunckyScript parse(final Queue<Token> input, final URI file) throws ParserException {
+        LOGGER.finer(MESSAGE_START.formatted(file));
+        final Instant start = clock.instant();
+        final FunckyScript script = new FunckyScript(engine, file);
+        while (true) {
+            final Token token = consume(input, Set.of(TokenType.SYMBOL, TokenType.EOL, TokenType.EOF));
+            switch (token.type()) {
+                case SYMBOL:
+                    if (consume(input, Set.of(TokenType.COLON, TokenType.SPACE)).type() == TokenType.COLON) {
+                        consume(input, TokenType.SPACE);
+                        final URI namespace = parseUri(consume(input, TokenType.STRING));
+                        consume(input, TokenType.EOL);
+                        script.getImports().add(new FunckyImport(token.file(), token.line(), token.value(), namespace));
+                    } else {
+                        consume(input, TokenType.EQUAL);
+                        consume(input, TokenType.SPACE);
+                        final FunckyExpression<?> expression = parseComplexExpression(input, Set.of(TokenType.EOL));
+                        consume(input, TokenType.EOL);
+                        script.getDefinitions().add(new FunckyDefinition(token.file(), token.line(), token.value(),
+                                expression));
+                    }
+                    break;
+                case EOL:
+                    break;
+                case EOF:
+                    log(script);
+                    LOGGER.finer(MESSAGE_END.formatted(file, Duration.between(start, clock.instant()).toMillis()));
+                    LOGGER.finer("");
+                    return script;
+            }
+        }
+    }
 
     private FunckyExpression<?> parseComplexExpression(final Queue<Token> input,
             final Set<TokenType> follow) throws ParserException {
@@ -292,6 +283,17 @@ public class Parser {
                 log(application.getFunction(), indentation + 1);
                 log(application.getArgument(), indentation + 1);
             }
+        }
+    }
+
+    private void log(final FunckyScript script) {
+        LOGGER.finer(SCRIPT.formatted(script.getFile()));
+        for (final FunckyImport imp : script.getImports()) {
+            LOGGER.finer(IMPORT.formatted(INDENTATION, imp, imp.file(), imp.line()));
+        }
+        for (final FunckyDefinition definition : script.getDefinitions()) {
+            LOGGER.finer(DEFINITION.formatted(INDENTATION, definition, definition.file(), definition.line()));
+            log(definition.expression(), 2);
         }
     }
 }
