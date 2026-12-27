@@ -20,6 +20,7 @@ import javax.script.SimpleBindings;
 import io.github.thanospapapetrou.funcky.compiler.FunckyCompilationException;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyScript;
+import io.github.thanospapapetrou.funcky.compiler.linker.Linker;
 import io.github.thanospapapetrou.funcky.compiler.parser.Parser;
 import io.github.thanospapapetrou.funcky.compiler.tokenizer.TokenType;
 import io.github.thanospapapetrou.funcky.compiler.tokenizer.Tokenizer;
@@ -34,6 +35,7 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     private static final String MESSAGE_COMPILATION = "Compilation finished in %1$d ms";
 
     private final FunckyFactory factory;
+    private final Linker linker;
     private final Parser parser;
     private final Tokenizer tokenizer;
     private final Clock clock;
@@ -44,6 +46,7 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
 
     private FunckyEngine(final FunckyFactory factory, final Clock clock) {
         this.factory = factory;
+        this.linker = new Linker(clock);
         this.parser = new Parser(this, clock);
         this.tokenizer = new Tokenizer(clock);
         this.clock = clock;
@@ -60,11 +63,11 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     }
 
     @Override
-    public FunckyExpression<?> compile(final String expression) throws FunckyCompilationException {
+    public FunckyExpression compile(final String expression) throws FunckyCompilationException {
         final Instant start = clock.instant();
-        final FunckyExpression<?> expr = parser.parse(tokenizer.tokenize(expression).stream()
+        final FunckyExpression expr = linker.link(parser.parse(tokenizer.tokenize(expression).stream()
                 .filter(token -> token.type() != TokenType.COMMENT)
-                .collect(Collectors.toCollection(ArrayDeque::new))); // TODO
+                .collect(Collectors.toCollection(ArrayDeque::new)))); // TODO preprocessor
         LOGGER.info(MESSAGE_COMPILATION.formatted(Duration.between(start, clock.instant()).toMillis()));
         return expr;
     }
@@ -72,21 +75,22 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     @Override
     public FunckyScript compile(final Reader script) throws FunckyCompilationException {
         return compile(script,
-                new File((String) getContext().getAttribute(FILENAME, ScriptContext.ENGINE_SCOPE)).toURI());
+                new File((String) getContext().getAttribute(FILENAME, ScriptContext.ENGINE_SCOPE)).toURI(), true);
         // TODO canonicalize file?
     }
 
-    private FunckyScript compile(final Reader script, final URI file) throws FunckyCompilationException {
+    private FunckyScript compile(final Reader script, final URI file, final boolean main)
+            throws FunckyCompilationException {
         final Instant start = clock.instant();
-        final FunckyScript scr = parser.parse(tokenizer.tokenize(script, file).stream()
+        final FunckyScript scr = linker.link(parser.parse(tokenizer.tokenize(script, file).stream()
                 .filter(token -> token.type() != TokenType.COMMENT)
-                .collect(Collectors.toCollection(ArrayDeque::new)), file); // TODO
+                .collect(Collectors.toCollection(ArrayDeque::new)), file), main); // TODO
         LOGGER.info(MESSAGE_COMPILATION.formatted(Duration.between(start, clock.instant()).toMillis()));
         return scr;
     }
 
     @Override
-    public FunckyValue<?> eval(final String expression, final ScriptContext context) throws FunckyCompilationException {
+    public FunckyValue eval(final String expression, final ScriptContext context) throws FunckyCompilationException {
         return compile(expression).eval(context);
     }
 

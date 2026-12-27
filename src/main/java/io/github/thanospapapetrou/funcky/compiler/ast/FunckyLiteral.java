@@ -8,22 +8,26 @@ import io.github.thanospapapetrou.funcky.FunckyEngine;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 
-public final class FunckyLiteral<T extends FunckyValue<T>> extends FunckyExpression<T> {
-    private final T value;
+public final class FunckyLiteral extends FunckyExpression {
+    private final FunckyValue value;
 
     public FunckyLiteral(final FunckyEngine engine, final URI file, final int line, final int column,
-            final T value) {
+            final FunckyValue value) {
         super(engine, file, line, column);
         this.value = value;
     }
 
+    public FunckyLiteral(final FunckyValue value) {
+        this(null, null, -1, -1, value);
+    }
+
     @Override
-    public FunckyType<T> getType() {
+    public FunckyType getType() {
         return value.getType();
     }
 
     @Override
-    public T eval(final ScriptContext context) {
+    public FunckyValue eval(final ScriptContext context) {
         return value;
     }
 

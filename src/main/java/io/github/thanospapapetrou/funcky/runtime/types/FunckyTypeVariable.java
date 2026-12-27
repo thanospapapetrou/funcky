@@ -1,10 +1,12 @@
 package io.github.thanospapapetrou.funcky.runtime.types;
 
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 
-public final class FunckyTypeVariable<T extends FunckyValue<T>> extends FunckyType<T> {
+public final class FunckyTypeVariable extends FunckyType {
     private static final AtomicInteger HASH = new AtomicInteger();
     private static final String FORMAT = "$_%1$x";
 
@@ -19,8 +21,8 @@ public final class FunckyTypeVariable<T extends FunckyValue<T>> extends FunckyTy
     }
 
     @Override
-    public int compareTo(final FunckyValue<?> value) {
-        return (value instanceof FunckyTypeVariable<?> variable) ? Integer.compare(hash, variable.hash)
+    public int compareTo(final FunckyValue value) {
+        return (value instanceof FunckyTypeVariable variable) ? Integer.compare(hash, variable.hash)
                 : super.compareTo(value);
     }
 
@@ -32,5 +34,15 @@ public final class FunckyTypeVariable<T extends FunckyValue<T>> extends FunckyTy
     @Override
     public String toString() {
         return FORMAT.formatted(hash);
+    }
+
+    @Override
+    protected Set<FunckyTypeVariable> getTypeVariables() {
+        return Set.of(this);
+    }
+
+    @Override
+    protected FunckyType bind(final Map<FunckyTypeVariable, FunckyType> bindings) {
+        return bindings.getOrDefault(this, this);
     }
 }

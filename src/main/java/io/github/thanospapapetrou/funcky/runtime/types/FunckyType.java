@@ -1,11 +1,17 @@
 package io.github.thanospapapetrou.funcky.runtime.types;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import io.github.thanospapapetrou.funcky.compiler.linker.TypeInferenceContext;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 
-public abstract sealed class FunckyType<T extends FunckyValue<T>> extends FunckyValue<FunckyType<?>>
+public abstract sealed class FunckyType extends FunckyValue
         permits FunckySimpleType, FunckyFunctionType, FunckyListType, FunckyTypeVariable {
     private static final List<Class<?>> ORDERING = List.of(
             FunckySimpleType.class,
@@ -14,21 +20,43 @@ public abstract sealed class FunckyType<T extends FunckyValue<T>> extends Funcky
             FunckyTypeVariable.class
     );
 
-    private static int getOrder(final FunckyType<?> type) {
+    private static int getOrder(final FunckyType type) {
         return IntStream.range(0, ORDERING.size())
                 .filter(i -> ORDERING.get(i).isInstance(type))
                 .findFirst()
                 .orElse(-1);
     }
 
+    public FunckyType free() {
+        return bind(getTypeVariables().stream()
+                .collect(Collectors.toMap(Function.identity(), _ -> new FunckyTypeVariable())));
+    }
+
+    public FunckyType unify(final FunckyType type) {
+        final FunckyType free = type.free();
+        final TypeInferenceContext context = new TypeInferenceContext();
+        if (context.unify(this.free(), free)) {
+            final Map<FunckyTypeVariable, FunckyType> bindings = new HashMap<>();
+            for (final FunckyTypeVariable typeVariable : free.getTypeVariables()) {
+                bindings.put(typeVariable, context.find(typeVariable));
+            }
+            return free.bind(bindings);
+        }
+        return null;
+    }
+
     @Override
-    public FunckySimpleType<FunckyType<?>> getType() {
+    public FunckySimpleType getType() {
         return FunckySimpleType.TYPE;
     }
 
     @Override
-    public int compareTo(final FunckyValue<?> value) {
-        return (value instanceof FunckyType<?> type) ? Integer.compare(getOrder(this), getOrder(type))
+    public int compareTo(final FunckyValue value) {
+        return (value instanceof FunckyType type) ? Integer.compare(getOrder(this), getOrder(type))
                 : super.compareTo(value);
     }
+
+    protected abstract Set<FunckyTypeVariable> getTypeVariables();
+
+    protected abstract FunckyType bind(final Map<FunckyTypeVariable, FunckyType> bindings);
 }

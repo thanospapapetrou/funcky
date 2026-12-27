@@ -35,10 +35,8 @@ import io.github.thanospapapetrou.funcky.compiler.tokenizer.TokenType;
 import io.github.thanospapapetrou.funcky.runtime.FunckyCharacter;
 import io.github.thanospapapetrou.funcky.runtime.FunckyList;
 import io.github.thanospapapetrou.funcky.runtime.FunckyNumber;
-import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
+import io.github.thanospapapetrou.funcky.runtime.types.FunckyListType;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyTypeVariable;
-
-import static io.github.thanospapapetrou.funcky.runtime.types.FunckySimpleType.CHARACTER;
 
 public class Parser {
     private static final String DEFINITION = "%1$sDefinition `%2$s` %3$s %4$d 1";
@@ -60,8 +58,8 @@ public class Parser {
     private static final String IMPORT = "%1$sImport `%2$s` %3$s %4$d 1";
     private static final String INDENTATION = "  ";
     private static final Logger LOGGER = Logger.getLogger(Parser.class.getName());
-    private static final String MESSAGE_END = "Parsed %1$s in %2$d ms";
-    private static final String MESSAGE_START = "Parsing %1$s...";
+    private static final String MESSAGE_END = "Parsed `%1$s` in %2$d ms";
+    private static final String MESSAGE_START = "Parsing `%1$s`...";
     private static final String SCRIPT = "Script %1$s 1 1";
     private static final String TYPE_VARIABLE = "$_";
     private static final String UNEXPECTED_TOKEN = "Unexpected token `%1$s`";
@@ -82,10 +80,10 @@ public class Parser {
         this.clock = clock;
     }
 
-    public FunckyExpression<?> parse(final Queue<Token> input) throws ParserException {
+    public FunckyExpression parse(final Queue<Token> input) throws ParserException {
         LOGGER.finer(MESSAGE_START.formatted(Linker.STDIN));
         final Instant start = clock.instant();
-        final FunckyExpression<?> expression =
+        final FunckyExpression expression =
                 (peek(input, union(FIRST, Set.of(TokenType.EOL))).type() == TokenType.EOL)
                         ? null : parseComplexExpression(input, Set.of(TokenType.EOL));
         consume(input, TokenType.EOL);
@@ -112,7 +110,7 @@ public class Parser {
                     } else {
                         consume(input, TokenType.EQUAL);
                         consume(input, TokenType.SPACE);
-                        final FunckyExpression<?> expression = parseComplexExpression(input, Set.of(TokenType.EOL));
+                        final FunckyExpression expression = parseComplexExpression(input, Set.of(TokenType.EOL));
                         consume(input, TokenType.EOL);
                         script.getDefinitions().add(new FunckyDefinition(token.file(), token.line(), token.value(),
                                 expression));
@@ -129,9 +127,9 @@ public class Parser {
         }
     }
 
-    private FunckyExpression<?> parseComplexExpression(final Queue<Token> input,
+    private FunckyExpression parseComplexExpression(final Queue<Token> input,
             final Set<TokenType> follow) throws ParserException {
-        FunckyExpression<?> expression = parseSimpleExpression(input, follow);
+        FunckyExpression expression = parseSimpleExpression(input, follow);
         while (true) {
             if (peek(input, union(Set.of(TokenType.SPACE), follow)).type() == TokenType.SPACE) {
                 consume(input, TokenType.SPACE);
@@ -142,46 +140,46 @@ public class Parser {
         }
     }
 
-    private FunckyExpression<?> parseSimpleExpression(final Queue<Token> input,
+    private FunckyExpression parseSimpleExpression(final Queue<Token> input,
             final Set<TokenType> follow) throws ParserException {
         final Token token = consume(input, FIRST);
         switch (token.type()) {
             case BINARY_NUMBER:
             case OCTAL_NUMBER:
             case HEXADECIMAL_NUMBER:
-                return new FunckyLiteral<>(engine, token.file(), token.line(), token.column(),
+                return new FunckyLiteral(engine, token.file(), token.line(), token.column(),
                         new FunckyNumber(new BigDecimal(new BigInteger(token.signedValue(),
                                 token.type().getRadix().getRadix()))));
             case DECIMAL_NUMBER:
-                return new FunckyLiteral<>(engine, token.file(), token.line(), token.column(),
+                return new FunckyLiteral(engine, token.file(), token.line(), token.column(),
                         new FunckyNumber(new BigDecimal(token.value())));
             case CHARACTER:
-                return new FunckyLiteral<>(engine, token.file(), token.line(), token.column(),
+                return new FunckyLiteral(engine, token.file(), token.line(), token.column(),
                         new FunckyCharacter(token.stringValue().charAt(0)));
             case OCTAL_CHARACTER:
             case HEXADECIMAL_CHARACTER:
-                return new FunckyLiteral<>(engine, token.file(), token.line(), token.column(),
+                return new FunckyLiteral(engine, token.file(), token.line(), token.column(),
                         new FunckyCharacter((char) Integer.parseInt(token.unsignedValue(),
                                 token.type().getRadix().getRadix())));
             case STRING:
                 if (peek(input, union(Set.of(TokenType.PERIOD, TokenType.SPACE), follow)).type() == TokenType.PERIOD) {
                     consume(input, TokenType.PERIOD);
-                    return new FunckyExpandedReference<>(engine, token.file(), token.line(), token.column(),
+                    return new FunckyExpandedReference(engine, token.file(), token.line(), token.column(),
                             parseUri(token), consume(input, TokenType.SYMBOL).value());
                 }
                 return parseString(token.stringValue(), token);
             case SYMBOL:
                 if (peek(input, union(Set.of(TokenType.PERIOD, TokenType.SPACE), follow)).type() == TokenType.PERIOD) {
                     consume(input, TokenType.PERIOD);
-                    return new FunckyQualifiedReference<>(engine, token.file(), token.line(), token.column(),
+                    return new FunckyQualifiedReference(engine, token.file(), token.line(), token.column(),
                             token.value(), consume(input, TokenType.SYMBOL).value());
                 }
                 return token.value().equals(TYPE_VARIABLE)
-                        ? new FunckyLiteral<>(engine, token.file(), token.line(), token.column(),
-                        new FunckyTypeVariable<>())
-                        : new FunckyLocalReference<>(engine, token.file(), token.line(), token.column(), token.value());
+                        ? new FunckyLiteral(engine, token.file(), token.line(), token.column(),
+                        new FunckyTypeVariable())
+                        : new FunckyLocalReference(engine, token.file(), token.line(), token.column(), token.value());
             case LEFT_PARENTHESIS:
-                final FunckyExpression<?> expression =
+                final FunckyExpression expression =
                         parseComplexExpression(input, Set.of(TokenType.RIGHT_PARENTHESIS));
                 consume(input, TokenType.RIGHT_PARENTHESIS);
                 return expression;
@@ -191,13 +189,13 @@ public class Parser {
                     consume(input, TokenType.RIGHT_SQUARE_BRACKET);
                     return parseList(List.of(), token);
                 }
-                final List<FunckyExpression<?>> elements = new ArrayList<>();
+                final List<FunckyExpression> elements = new ArrayList<>();
                 while (true) {
                     elements.add(parseComplexExpression(input, Set.of(TokenType.COMMA,
                             TokenType.RIGHT_SQUARE_BRACKET)));
                     if (consume(input, Set.of(TokenType.COMMA, TokenType.RIGHT_SQUARE_BRACKET)).type()
                             == TokenType.RIGHT_SQUARE_BRACKET) {
-                        return parseList((List) elements, token);
+                        return parseList(elements, token);
                     }
                     consume(input, TokenType.SPACE);
                 }
@@ -207,7 +205,7 @@ public class Parser {
                 //                    consume(input, TokenType.RIGHT_CURLY_BRACKET);
                 //                    return parseRecord(List.of(), token);
                 //                }
-                //                final List<FunckyExpression<?>> components = new ArrayList<>();
+                //                final List<FunckyExpression> components = new ArrayList();
                 //                while (true) {
                 //                    components.add(parseComplexExpression(input, Set.of(TokenType.COMMA,
                 //                            TokenType.RIGHT_CURLY_BRACKET)));
@@ -221,12 +219,11 @@ public class Parser {
         throw new IllegalStateException(UNEXPECTED_TOKEN.formatted(token));
     }
 
-    private FunckyLiteral<FunckyList<FunckyCharacter>> parseString(final String string, final Token token) {
-        return new FunckyLiteral<>(engine, token.file(), token.line(), token.column(),
-                new FunckyList<>(CHARACTER,
-                        string.isEmpty() ? null
-                                : new FunckyLiteral<>(engine, token.file(), token.line(), token.column(),
-                                new FunckyCharacter(string.charAt(0))),
+    private FunckyLiteral parseString(final String string, final Token token) {
+        return new FunckyLiteral(engine, token.file(), token.line(), token.column(),
+                new FunckyList(FunckyListType.STRING, string.isEmpty() ? null
+                        : new FunckyLiteral(engine, token.file(), token.line(), token.column(),
+                        new FunckyCharacter(string.charAt(0))),
                         string.isEmpty() ? null : parseString(string.substring(1), token)));
     }
 
@@ -238,18 +235,18 @@ public class Parser {
         }
     }
 
-    private <T extends FunckyValue<T>> FunckyLiteral<FunckyList<T>> parseList(final List<FunckyExpression<T>> elements,
+    private FunckyLiteral parseList(final List<FunckyExpression> elements,
             final Token leftSquareBracket) {
-        final FunckyExpression<T> head = elements.isEmpty() ? null : elements.getFirst();
-        final FunckyLiteral<FunckyList<T>> tail = elements.isEmpty() ? null
+        final FunckyExpression head = elements.isEmpty() ? null : elements.getFirst();
+        final FunckyLiteral tail = elements.isEmpty() ? null
                 : parseList(elements.subList(1, elements.size()), leftSquareBracket);
-        return new FunckyLiteral<>(engine, leftSquareBracket.file(), leftSquareBracket.line(),
+        return new FunckyLiteral(engine, leftSquareBracket.file(), leftSquareBracket.line(),
                 leftSquareBracket.column(),
-                new FunckyList<>(new FunckyTypeVariable<>(), head, tail));
+                new FunckyList(new FunckyListType(new FunckyLiteral(new FunckyTypeVariable())), head, tail));
     }
 
     //    private FunckyLiteral parseRecord(final List<FunckyExpression> components, final Token leftCurlyBracket) {
-    //        final List<FunckyType> types = new ArrayList<>();
+    //        final List<FunckyType> types = new ArrayList();
     //        for (final FunckyExpression component : components) {
     //            types.add(component.getType());
     //        }
@@ -275,11 +272,11 @@ public class Parser {
         throw new UnexpectedTokenException(token, new TreeSet<>(expected));
     }
 
-    private void log(final FunckyExpression<?> expression, final int indentation) {
+    private void log(final FunckyExpression expression, final int indentation) {
         if (expression != null) {
             LOGGER.finer(EXPRESSION.formatted(INDENTATION.repeat(indentation), expression.getClass().getSimpleName(),
                     expression, expression.getFile(), expression.getLine(), expression.getColumn()));
-            if (expression instanceof FunckyApplication<?, ?> application) {
+            if (expression instanceof FunckyApplication application) {
                 log(application.getFunction(), indentation + 1);
                 log(application.getArgument(), indentation + 1);
             }

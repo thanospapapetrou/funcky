@@ -1,23 +1,43 @@
 package io.github.thanospapapetrou.funcky.runtime.types;
 
-import io.github.thanospapapetrou.funcky.runtime.FunckyFunction;
-import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
-public final class FunckyFunctionType<D extends FunckyValue<D>, R extends FunckyValue<R>>
-        extends FunckyType<FunckyFunction<D, R>> {
-    private final FunckyType<D> domain;
-    private final FunckyType<R> range;
+import javax.script.ScriptContext;
 
-    public FunckyFunctionType(final FunckyType<D> domain, final FunckyType<R> range) {
+import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
+import io.github.thanospapapetrou.funcky.compiler.ast.FunckyLiteral;
+
+public final class FunckyFunctionType extends FunckyType {
+    private final FunckyExpression domain;
+    private final FunckyExpression range;
+
+    public FunckyFunctionType(final FunckyExpression domain, final FunckyExpression range) {
         this.domain = domain;
         this.range = range;
     }
 
-    public FunckyType<D> getDomain() {
+    public FunckyExpression getDomain() {
         return domain;
     }
 
-    public FunckyType<R> getRange() {
+    public FunckyExpression getRange() {
         return range;
+    }
+
+    @Override
+    protected Set<FunckyTypeVariable> getTypeVariables() {
+        final Set<FunckyTypeVariable> variables =
+                new HashSet<>(((FunckyType) domain.eval((ScriptContext) null)).getTypeVariables());
+        variables.addAll(((FunckyType) range.eval((ScriptContext) null)).getTypeVariables());
+        return variables;
+    }
+
+    @Override
+    protected FunckyType bind(final Map<FunckyTypeVariable, FunckyType> bindings) {
+        return new FunckyFunctionType(
+                new FunckyLiteral(((FunckyType) domain.eval((ScriptContext) null)).bind(bindings)),
+                new FunckyLiteral(((FunckyType) range.eval((ScriptContext) null)).bind(bindings)));
     }
 }

@@ -6,10 +6,11 @@ import javax.script.CompiledScript;
 import javax.script.ScriptContext;
 
 import io.github.thanospapapetrou.funcky.FunckyEngine;
+import io.github.thanospapapetrou.funcky.compiler.linker.exceptions.IllegalApplicationException;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 
-public abstract sealed class FunckyExpression<T extends FunckyValue<T>> extends CompiledScript
+public abstract sealed class FunckyExpression extends CompiledScript
         permits FunckyLiteral, FunckyReference, FunckyApplication {
     private final FunckyEngine engine;
     private final URI file;
@@ -40,8 +41,8 @@ public abstract sealed class FunckyExpression<T extends FunckyValue<T>> extends 
         return column;
     }
 
-    public abstract FunckyType<T> getType();
+    public abstract FunckyType getType() throws IllegalApplicationException;
 
     @Override
-    public abstract T eval(final ScriptContext context);
+    public abstract FunckyValue eval(final ScriptContext context);
 }

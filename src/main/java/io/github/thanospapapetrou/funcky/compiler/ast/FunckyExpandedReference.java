@@ -9,7 +9,7 @@ import io.github.thanospapapetrou.funcky.compiler.parser.EscapeHelper;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 
-public final class FunckyExpandedReference<T extends FunckyValue<T>> extends FunckyReference<T> {
+public final class FunckyExpandedReference extends FunckyReference {
     private static final String FORMAT = "\"%1$s\".%2$s";
 
     private final URI namespace;
@@ -21,12 +21,12 @@ public final class FunckyExpandedReference<T extends FunckyValue<T>> extends Fun
     }
 
     @Override
-    public FunckyType<T> getType() {
+    public FunckyType getType() {
         return null; // TODO
     }
 
     @Override
-    public T eval(final ScriptContext context) {
+    public FunckyValue eval(final ScriptContext context) {
         return null; // TODO
     }
 

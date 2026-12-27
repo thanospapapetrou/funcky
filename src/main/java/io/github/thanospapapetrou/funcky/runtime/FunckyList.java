@@ -1,35 +1,34 @@
 package io.github.thanospapapetrou.funcky.runtime;
 
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
+import io.github.thanospapapetrou.funcky.compiler.ast.FunckyLiteral;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyListType;
-import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyTypeVariable;
 
-public final class FunckyList<T extends FunckyValue<T>> extends FunckyValue<FunckyList<T>> {
-    private static final FunckyTypeVariable<?> A = new FunckyTypeVariable<>();
-    public static final FunckyList<?> EMPTY = new FunckyList<>(A, null, null);
+public final class FunckyList extends FunckyValue {
+    public static final FunckyList EMPTY =
+            new FunckyList(new FunckyListType(new FunckyLiteral(new FunckyTypeVariable())), null, null);
 
-    private final FunckyType<T> element; // TODO type
-    private final FunckyExpression<T> head;
-    private final FunckyExpression<FunckyList<T>> tail;
+    private final FunckyListType type;
+    private final FunckyExpression head;
+    private final FunckyExpression tail;
 
-    public FunckyList(final FunckyType<T> element, final FunckyExpression<T> head,
-            final FunckyExpression<FunckyList<T>> tail) {
-        this.element = element;
+    public FunckyList(final FunckyListType type, final FunckyExpression head, final FunckyExpression tail) {
+        this.type = type;
         this.head = head;
         this.tail = tail;
     }
 
-    public FunckyExpression<T> getHead() {
+    public FunckyExpression getHead() {
         return head;
     }
 
-    public FunckyExpression<FunckyList<T>> getTail() {
+    public FunckyExpression getTail() {
         return tail;
     }
 
     @Override
-    public FunckyListType<T> getType() {
-        return new FunckyListType<>(element);
+    public FunckyListType getType() {
+        return type;
     }
 }

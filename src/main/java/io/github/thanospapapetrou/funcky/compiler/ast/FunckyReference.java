@@ -8,7 +8,7 @@ import io.github.thanospapapetrou.funcky.FunckyEngine;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 
-public abstract sealed class FunckyReference<T extends FunckyValue<T>> extends FunckyExpression<T>
+public abstract sealed class FunckyReference extends FunckyExpression
         permits FunckyLocalReference, FunckyQualifiedReference, FunckyExpandedReference {
     protected final String name;
 
@@ -19,12 +19,12 @@ public abstract sealed class FunckyReference<T extends FunckyValue<T>> extends F
     }
 
     @Override
-    public FunckyType<T> getType() {
+    public FunckyType getType() {
         return null; // TODO
     }
 
     @Override
-    public T eval(final ScriptContext context) {
+    public FunckyValue eval(final ScriptContext context) {
         return null; // TODO
     }
 }

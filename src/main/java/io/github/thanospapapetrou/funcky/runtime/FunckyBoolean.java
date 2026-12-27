@@ -2,7 +2,7 @@ package io.github.thanospapapetrou.funcky.runtime;
 
 import io.github.thanospapapetrou.funcky.runtime.types.FunckySimpleType;
 
-public final class FunckyBoolean extends FunckyValue<FunckyBoolean> {
+public final class FunckyBoolean extends FunckyValue {
     public static final FunckyBoolean FALSE = new FunckyBoolean(false);
     public static final FunckyBoolean TRUE = new FunckyBoolean(true);
 
@@ -13,13 +13,12 @@ public final class FunckyBoolean extends FunckyValue<FunckyBoolean> {
     }
 
     @Override
-    public FunckySimpleType<FunckyBoolean> getType() {
+    public FunckySimpleType getType() {
         return FunckySimpleType.BOOLEAN;
     }
 
     @Override
-    public int compareTo(final FunckyValue<?> value) {
-        this.getClass();
+    public int compareTo(final FunckyValue value) {
         return (value instanceof FunckyBoolean bool) ? Boolean.compare(this.value, bool.value) : super.compareTo(value);
     }
 

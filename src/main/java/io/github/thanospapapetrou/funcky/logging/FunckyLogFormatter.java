@@ -19,6 +19,6 @@ public class FunckyLogFormatter extends SimpleFormatter {
 
     @Override
     public String format(final LogRecord record) {
-        return String.format(FORMAT, COLORS.get(record.getLevel()), record.getMessage(), AnsiColor.RESET);
+        return FORMAT.formatted(COLORS.get(record.getLevel()), record.getMessage(), AnsiColor.RESET);
     }
 }

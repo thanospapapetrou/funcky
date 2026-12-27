@@ -1,19 +1,33 @@
 package io.github.thanospapapetrou.funcky.runtime.types;
 
-import io.github.thanospapapetrou.funcky.runtime.FunckyCharacter;
-import io.github.thanospapapetrou.funcky.runtime.FunckyList;
-import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
+import java.util.Map;
+import java.util.Set;
 
-public final class FunckyListType<T extends FunckyValue<T>> extends FunckyType<FunckyList<T>> {
-    public static final FunckyListType<FunckyCharacter> STRING = new FunckyListType<>(FunckySimpleType.CHARACTER);
+import javax.script.ScriptContext;
 
-    private final FunckyType<T> element;
+import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
+import io.github.thanospapapetrou.funcky.compiler.ast.FunckyLiteral;
 
-    public FunckyListType(final FunckyType<T> element) {
+public final class FunckyListType extends FunckyType {
+    public static final FunckyListType STRING = new FunckyListType(new FunckyLiteral(FunckySimpleType.CHARACTER));
+
+    private final FunckyExpression element;
+
+    public FunckyListType(final FunckyExpression element) {
         this.element = element;
     }
 
-    public FunckyType<T> getElement() {
+    public FunckyExpression getElement() {
         return element;
+    }
+
+    @Override
+    protected Set<FunckyTypeVariable> getTypeVariables() {
+        return ((FunckyType) element.eval((ScriptContext) null)).getTypeVariables();
+    }
+
+    @Override
+    protected FunckyListType bind(Map<FunckyTypeVariable, FunckyType> bindings) {
+        return new FunckyListType(new FunckyLiteral(((FunckyType) element.eval((ScriptContext) null)).bind(bindings)));
     }
 }

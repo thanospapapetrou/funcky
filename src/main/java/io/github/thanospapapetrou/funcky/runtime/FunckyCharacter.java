@@ -2,7 +2,7 @@ package io.github.thanospapapetrou.funcky.runtime;
 
 import io.github.thanospapapetrou.funcky.runtime.types.FunckySimpleType;
 
-public final class FunckyCharacter extends FunckyValue<FunckyCharacter> {
+public final class FunckyCharacter extends FunckyValue {
     private final char value;
 
     public FunckyCharacter(final char value) {
@@ -10,13 +10,14 @@ public final class FunckyCharacter extends FunckyValue<FunckyCharacter> {
     }
 
     @Override
-    public FunckySimpleType<FunckyCharacter> getType() {
+    public FunckySimpleType getType() {
         return FunckySimpleType.CHARACTER;
     }
 
     @Override
-    public int compareTo(final FunckyValue<?> value) {
-        return (value instanceof FunckyCharacter character) ? Character.compare(this.value, character.value) : super.compareTo(value);
+    public int compareTo(final FunckyValue value) {
+        return (value instanceof FunckyCharacter character) ? Character.compare(this.value, character.value) :
+                super.compareTo(value);
     }
 
     @Override

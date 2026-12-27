@@ -8,7 +8,7 @@ import io.github.thanospapapetrou.funcky.FunckyEngine;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 
-public final class FunckyQualifiedReference<T extends FunckyValue<T>> extends FunckyReference<T> {
+public final class FunckyQualifiedReference extends FunckyReference {
     private static final String FORMAT = "%1$s.%2$s";
 
     private final String prefix;
@@ -20,12 +20,12 @@ public final class FunckyQualifiedReference<T extends FunckyValue<T>> extends Fu
     }
 
     @Override
-    public FunckyType<T> getType() {
+    public FunckyType getType() {
         return null; // TODO
     }
 
     @Override
-    public T eval(final ScriptContext context) {
+    public FunckyValue eval(final ScriptContext context) {
         return null; // TODO
     }
 

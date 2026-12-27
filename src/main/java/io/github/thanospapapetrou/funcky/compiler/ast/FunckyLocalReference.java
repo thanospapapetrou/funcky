@@ -8,19 +8,19 @@ import io.github.thanospapapetrou.funcky.FunckyEngine;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 
-public final class FunckyLocalReference<T extends FunckyValue<T>> extends FunckyReference<T> {
+public final class FunckyLocalReference extends FunckyReference {
     public FunckyLocalReference(final FunckyEngine engine, final URI file, final int line, final int column,
             final String name) {
         super(engine, file, line, column, name);
     }
 
     @Override
-    public FunckyType<T> getType() {
+    public FunckyType getType() {
         return null; // TODO
     }
 
     @Override
-    public T eval(final ScriptContext context) {
+    public FunckyValue eval(final ScriptContext context) {
         return null; // TODO
     }
 

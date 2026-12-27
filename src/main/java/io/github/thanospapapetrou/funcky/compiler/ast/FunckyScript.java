@@ -3,13 +3,11 @@ package io.github.thanospapapetrou.funcky.compiler.ast;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import javax.script.CompiledScript;
 import javax.script.ScriptContext;
 
 import io.github.thanospapapetrou.funcky.FunckyEngine;
-import io.github.thanospapapetrou.funcky.runtime.FunckyCharacter;
 import io.github.thanospapapetrou.funcky.runtime.FunckyFunction;
 import io.github.thanospapapetrou.funcky.runtime.FunckyList;
 import io.github.thanospapapetrou.funcky.runtime.FunckyNumber;
@@ -54,11 +52,9 @@ public class FunckyScript extends CompiledScript {
 
     @Override
     public FunckyNumber eval(final ScriptContext context) {
-        final FunckyReference<FunckyFunction<FunckyList<FunckyList<FunckyCharacter>>, FunckyNumber>> main
-                = new FunckyExpandedReference<>(engine, file, -1, -1, file, MAIN);
-        final FunckyLiteral<FunckyList<FunckyList<FunckyCharacter>>> arguments =
-                new FunckyLiteral<>(engine, file, -1, -1, (FunckyList<FunckyList<FunckyCharacter>>) FunckyList.EMPTY);
-        // TOOD get arguements form context
-        return Objects.requireNonNull(main.eval((ScriptContext) null)).apply(arguments);
+        final FunckyReference main = new FunckyExpandedReference(engine, file, -1, -1, file, MAIN);
+        final FunckyLiteral arguments = new FunckyLiteral(engine, null, -1, -1, FunckyList.EMPTY);
+        // TODO get arguements form context
+        return (FunckyNumber) ((FunckyFunction) main.eval((ScriptContext) null)).apply(arguments);
     }
 }
