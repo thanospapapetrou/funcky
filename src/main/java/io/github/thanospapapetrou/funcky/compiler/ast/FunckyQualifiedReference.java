@@ -2,11 +2,8 @@ package io.github.thanospapapetrou.funcky.compiler.ast;
 
 import java.net.URI;
 
-import javax.script.ScriptContext;
-
 import io.github.thanospapapetrou.funcky.FunckyEngine;
-import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
-import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
+import io.github.thanospapapetrou.funcky.compiler.linker.LinkedScript;
 
 public final class FunckyQualifiedReference extends FunckyReference {
     private static final String FORMAT = "%1$s.%2$s";
@@ -20,17 +17,12 @@ public final class FunckyQualifiedReference extends FunckyReference {
     }
 
     @Override
-    public FunckyType getType() {
-        return null; // TODO
-    }
-
-    @Override
-    public FunckyValue eval(final ScriptContext context) {
-        return null; // TODO
-    }
-
-    @Override
     public String toString() {
         return FORMAT.formatted(prefix, name);
+    }
+
+    @Override
+    protected URI getNamespace() {
+        return LinkedScript.getScript(file).imports().get(prefix);
     }
 }

@@ -1,8 +1,11 @@
 package io.github.thanospapapetrou.funcky;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.Reader;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -62,6 +65,14 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
         return new SimpleBindings();
     }
 
+    public FunckyScript compile(final URI script) throws FunckyCompilationException {
+        try (final InputStreamReader input = new InputStreamReader(script.toURL().openStream(), StandardCharsets.UTF_8)) { // TODO encoding
+            return compile(input, script, false);
+        } catch (final IOException e) {
+            throw new FunckyCompilationException(e);
+        }
+    }
+
     @Override
     public FunckyExpression compile(final String expression) throws FunckyCompilationException {
         final Instant start = clock.instant();
@@ -74,9 +85,12 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
 
     @Override
     public FunckyScript compile(final Reader script) throws FunckyCompilationException {
-        return compile(script,
-                new File((String) getContext().getAttribute(FILENAME, ScriptContext.ENGINE_SCOPE)).toURI(), true);
-        // TODO canonicalize file?
+        try {
+            return compile(script, new File((String) getContext().getAttribute(FILENAME, ScriptContext.ENGINE_SCOPE))
+                    .getCanonicalFile().toURI(), true);
+        } catch (final IOException e) {
+            throw new FunckyCompilationException(e);
+        }
     }
 
     private FunckyScript compile(final Reader script, final URI file, final boolean main)
@@ -84,14 +98,15 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
         final Instant start = clock.instant();
         final FunckyScript scr = linker.link(parser.parse(tokenizer.tokenize(script, file).stream()
                 .filter(token -> token.type() != TokenType.COMMENT)
-                .collect(Collectors.toCollection(ArrayDeque::new)), file), main); // TODO
+                .collect(Collectors.toCollection(ArrayDeque::new)), file), main); // TODO preprocessor
         LOGGER.info(MESSAGE_COMPILATION.formatted(Duration.between(start, clock.instant()).toMillis()));
         return scr;
     }
 
     @Override
     public FunckyValue eval(final String expression, final ScriptContext context) throws FunckyCompilationException {
-        return compile(expression).eval(context);
+        final FunckyExpression expr = compile(expression);
+        return (expr == null) ? null : expr.eval(context);
     }
 
     @Override

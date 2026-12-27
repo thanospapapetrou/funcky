@@ -7,7 +7,7 @@ import io.github.thanospapapetrou.funcky.compiler.ast.FunckyImport;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyScript;
 
 public abstract sealed class LinkerException extends FunckyCompilationException
-        permits IllegalApplicationException {
+        permits PrefixAlreadyBoundException, NameAlreadyDefinedException, IllegalApplicationException {
     protected LinkerException(final String message, final FunckyExpression expression) {
         super(message, (expression == null) ? null : expression.getFile(),
                 (expression == null) ? -1 : expression.getLine(), (expression == null) ? -1 : expression.getColumn());

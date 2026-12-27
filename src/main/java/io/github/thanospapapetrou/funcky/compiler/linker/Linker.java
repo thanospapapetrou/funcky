@@ -1,36 +1,20 @@
 package io.github.thanospapapetrou.funcky.compiler.linker;
 
-import java.io.File;
-import java.io.IOException;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.net.URL;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
-import java.util.function.Function;
 import java.util.logging.Logger;
 
-import io.github.thanospapapetrou.funcky.FunckyEngine;
 import io.github.thanospapapetrou.funcky.compiler.FunckyCompilationException;
-import io.github.thanospapapetrou.funcky.compiler.ast.FunckyApplication;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyDefinition;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyImport;
-import io.github.thanospapapetrou.funcky.compiler.ast.FunckyLiteral;
-import io.github.thanospapapetrou.funcky.compiler.ast.FunckyReference;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyScript;
-import io.github.thanospapapetrou.funcky.compiler.linker.exceptions.IllegalApplicationException;
-import io.github.thanospapapetrou.funcky.runtime.FunckyList;
-import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
-import io.github.thanospapapetrou.funcky.runtime.types.FunckyFunctionType;
-import io.github.thanospapapetrou.funcky.runtime.types.FunckyListType;
+import io.github.thanospapapetrou.funcky.compiler.linker.exceptions.NameAlreadyDefinedException;
+import io.github.thanospapapetrou.funcky.compiler.linker.exceptions.PrefixAlreadyBoundException;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyTypeVariable;
 
@@ -41,13 +25,12 @@ public class Linker {
             System.getProperty("java.vm.specification.name").split(" ")[0].toLowerCase(Locale.ROOT);
     public static final URI STDIN;
 
-    private static final String DEFINITION = "%1$s\t%2$s";
-    private static final String ERROR_CANONICALIZING_NAMESPACE = "Error canonicalizing namespace %1$s";
     private static final Logger LOGGER = Logger.getLogger(Linker.class.getName());
     private static final String MESSAGE_END = "Linked `%1$s` in %2$d ms";
     private static final String MESSAGE_START = "Linking `%1$s`...";
     private static final String PRELUDE_SCRIPT = "/prelude/%1$s.%2$s";
     private static final String USER_DIR = "user.dir";
+    private static final String TYPE = "%1$s\t%2$s";
 
     private final Clock clock;
 
@@ -59,34 +42,11 @@ public class Linker {
         }
     }
 
-    //    public static URL getScript(final URI file) throws IOException { // TODO
-    //        if (file.getScheme().equals(SCHEME_FUNCKY)) {
-    //            final Class<? extends FunckyLibrary> library = FunckyLibrary.getLibrary(file);
-    //            if (library == null) {
-    //                // TOOD
-    //                throw new IOException(String.format("No prelude library found for %1$s", file));
-    //            }
-    //            return Linker.class.getResource(String.format(PRELUDE_SCRIPT, file.getSchemeSpecificPart(),
-    //                    "funcky")); // TODO extension
-    //        }
-    //        return file.toURL();
-    //    }
-
     public Linker(final Clock clock) {
         this.clock = clock;
     }
 
-    // TODO is this required public here?
-    public URI canonicalize(final URI base, final URI namespace) {
-        try {
-            return namespace.isAbsolute() ? namespace : (base.equals(STDIN)
-                    ? new File(System.getProperty(USER_DIR)).getCanonicalFile().toURI() : base).resolve(namespace);
-        } catch (final IOException e) {
-            throw new IllegalStateException(String.format(ERROR_CANONICALIZING_NAMESPACE, namespace), e);
-        }
-    }
-
-    public FunckyExpression link(final FunckyExpression expression) throws IllegalApplicationException {
+    public FunckyExpression link(final FunckyExpression expression) throws FunckyCompilationException {
         LOGGER.fine(String.format(MESSAGE_START, Linker.STDIN));
         final Instant start = clock.instant();
         if (expression == null) {
@@ -94,194 +54,45 @@ public class Linker {
             LOGGER.fine("");
             return null;
         }
-        LOGGER.fine(expression.getType().toString());
+        final LinkedScript linked = LinkedScript.setScript(STDIN);
+        linked.definitions().put(FunckyScript.IT, expression);
+        linked.types().put(FunckyScript.IT, new FunckyTypeVariable());
+        final FunckyType type = expression.getType();
+        linked.types().put(FunckyScript.IT, type);
+        LOGGER.fine(type.toString());
         LOGGER.fine(String.format(MESSAGE_END, Linker.STDIN, Duration.between(start, clock.instant()).toMillis()));
         LOGGER.fine("");
         return expression;
     }
 
-        public FunckyScript link(final FunckyScript script, final boolean main) {
-            LOGGER.fine(String.format(MESSAGE_START, script.getFile()));
-            final Instant start = clock.instant();
-//            final FunckyScript checked = checkTypes(canonicalize(script), main);
-//            checked.getDefinitions().stream()
-//                    .map(definition -> String.format(DEFINITION, definition.name(), definition.expression().getType()))
-//                    .forEach(LOGGER::fine);
-            LOGGER.fine(String.format(MESSAGE_END, script.getFile(), Duration.between(start, clock.instant()).toMillis()));
-            LOGGER.fine("");
-            return script; // TODO
+    public FunckyScript link(final FunckyScript script, final boolean main) throws FunckyCompilationException {
+        LOGGER.fine(String.format(MESSAGE_START, script.getFile()));
+        final Instant start = clock.instant();
+        final LinkedScript linked = LinkedScript.setScript(script.getFile());
+        for (final FunckyImport inport : script.getImports()) {
+            if (linked.imports().containsKey(inport.prefix())) {
+                throw new PrefixAlreadyBoundException(inport, script.getImports().stream()
+                        .filter(imp -> imp.prefix().equals(inport.prefix()))
+                        .findFirst().get());
+            }
+            linked.imports().put(inport.prefix(), inport.namespace());
         }
-
-    //    private FunckyScript canonicalize(final FunckyScript script) {
-    //        final FunckyScript canonical = new FunckyScript(engine, script.getFile());
-    //        engine.getContext().setScript(canonical.getFile());
-    //        script.getImports().stream()
-    //                .map(this::canonicalize)
-    //                .forEach(canonical.getImports()::add);
-    //        script.getDefinitions().stream()
-    //                .map(this::canonicalize)
-    //                .forEach(canonical.getDefinitions()::add);
-    //        return canonical;
-    //    }
-    //
-    //    private FunckyImport canonicalize(final FunckyImport inport) {
-    //        final FunckyImport other = engine.getContext().getImport(inport.file(), inport.prefix());
-    //        if (other != null) {
-    //            throw new SneakyCompilationException(new PrefixAlreadyBoundException(inport, other));
-    //        }
-    //        final FunckyImport canonical = new FunckyImport(inport.file(), inport.line(), inport.prefix(),
-    //                canonicalize(inport.file(), inport.namespace()));
-    //        engine.getContext().setImport(canonical);
-    //        return canonical;
-    //    }
-    //
-    //    private FunckyDefinition canonicalize(final FunckyDefinition definition) {
-    //        final FunckyDefinition other = engine.getContext().getDefinition(definition.file(), definition.name());
-    //        if (other != null) {
-    //            throw new SneakyCompilationException(new NameAlreadyDefinedException(definition, other));
-    //        }
-    //        final FunckyDefinition canonical = new FunckyDefinition(definition.file(), definition.line(),
-    //                definition.name(), ((definition.expression() instanceof FunckyReference reference)
-    //                && (reference.getNamespace() != null) && reference.getNamespace().getScheme().equals(SCHEME_JAVA))
-    //                ? loadNative(definition, reference) : canonicalize(definition.expression()));
-    //        engine.getContext().setDefinition(canonical);
-    //        return canonical;
-    //    }
-    //
-    //    private FunckyScript checkTypes(final FunckyScript script, final boolean main) {
-    //        final FunckyScript checked = new FunckyScript(engine, script.getFile());
-    //        checked.getImports().addAll(script.getImports());
-    //        script.getDefinitions().stream()
-    //                .map(this::checkTypes)
-    //                .forEach(checked.getDefinitions()::add);
-    //        if (main) {
-    //            final Optional<FunckyDefinition> mane = checked.getDefinitions().stream()
-    //                    .filter(def -> def.name().equals(FunckyScript.MAIN))
-    //                    .findAny();
-    //            if (mane.isEmpty()) {
-    //                throw new SneakyCompilationException(new UndefinedMainException(checked));
-    //            }
-    //            if (mane.get().expression().getType().unify(MAIN_TYPE.apply(engine.getContext())) == null) {
-    //                throw new SneakyCompilationException(new InvalidMainException(mane.get()));
-    //            }
-    //        }
-    //        return checked;
-    //    }
-    //
-    //    private FunckyDefinition checkTypes(final FunckyDefinition definition) {
-    //        final FunckyDefinition checked = new FunckyDefinition(definition.file(), definition.line(), definition.name(),
-    //                checkTypes(definition.expression()));
-    //        if (engine.getContext().getType(checked.file(), checked.name()) == null) {
-    //            engine.getContext().setType(checked.file(), checked.name(), new FunckyTypeVariable(engine.getContext()));
-    //            engine.getContext().setType(checked.file(), checked.name(), checked.expression().getType());
-    //        }
-    //        return checked;
-    //    }
-    //
-    //    private FunckyExpression checkTypes(final FunckyExpression expression) {
-    //        return switch (expression) {
-    //            case FunckyLiteral literal -> checkTypes(literal);
-    //            case FunckyReference reference -> checkTypes(reference);
-    //            case FunckyApplication application -> checkTypes(application);
-    //        };
-    //    }
-    //
-    //    private FunckyLiteral checkTypes(final FunckyLiteral literal) {
-    //        return new FunckyLiteral(literal.getFile(), literal.getLine(), literal.getColumn(),
-    //                checkTypes(literal.eval(engine.getContext())));
-    //    }
-    //
-    //    private FunckyReference checkTypes(final FunckyReference reference) {
-    //        if (engine.getContext().getScript(reference.getCanonical()) == null) {
-    //            try {
-    //                engine.compile(reference.getCanonical());
-    //            } catch (final FunckyCompilationException e) {
-    //                throw new SneakyCompilationException(e);
-    //            }
-    //        }
-    //        if (engine.getContext().getDefinition(reference.getCanonical(), reference.getName()) == null) {
-    //            throw new SneakyCompilationException(new UndefinedNameException(reference));
-    //        }
-    //        return reference;
-    //    }
-    //
-    //    private FunckyApplication checkTypes(final FunckyApplication application) {
-    //        return new FunckyApplication(checkTypes(application.getFunction()), checkTypes(application.getArgument()));
-    //    }
-    //
-    //    private FunckyValue checkTypes(final FunckyValue value) {
-    //        return (value instanceof FunckyList list) ? checkTypes(list) : value;
-    //    }
-    //
-    //    private FunckyList checkTypes(final FunckyList list) {
-    //        if ((list.getType().getElement() instanceof FunckyLiteral literal)
-    //                && (literal.eval(engine.getContext()) instanceof FunckyTypeVariable)) {
-    //            final FunckyExpression head = (list.getHead() == null) ? null : checkTypes(list.getHead());
-    //            final FunckyExpression tail = (list.getTail() == null) ? null : checkTypes(list.getTail());
-    //            final FunckyType headType = (head == null) ? new FunckyTypeVariable(engine.getContext()) : head.getType();
-    //            final FunckyListType tailType = (tail == null) ? LIST(VAR).apply(engine.getContext())
-    //                    : (FunckyListType) tail.getType();
-    //            final FunckyListType type = (FunckyListType) LIST(headType).apply(engine.getContext()).unify(tailType);
-    //            if (type == null) {
-    //                throw new SneakyCompilationException(new InvalidListLiteralException(head, headType, tail, tailType));
-    //            }
-    //            return imposeType(type, head, tail);
-    //        }
-    //        return list;
-    //    }
-    //
-    //    private FunckyExpression loadNative(final FunckyDefinition definition, final FunckyReference reference) {
-    //        try {
-    //            final Class<?> clazz = Class.forName(reference.getNamespace().getSchemeSpecificPart());
-    //            if (clazz.isInterface() || (!Modifier.isPublic(clazz.getModifiers())
-    //                    || Modifier.isAbstract(clazz.getModifiers()) || Modifier.isStatic(clazz.getModifiers()))) {
-    //                throw new RuntimeException("Invalid class");
-    //            }
-    //            final Field field = clazz.getDeclaredField(reference.getName());
-    //            if (FunckyValue.class.isAssignableFrom(field.getType())) {
-    //                final Constructor<?> constructor = clazz.getDeclaredConstructor(FunckyContext.class);
-    //                if (!constructor.canAccess(null)) {
-    //                    throw new SneakyCompilationException(new NativeConstructorNotFoundException(reference));
-    //                }
-    //                return new FunckyLiteral(reference.getFile(), reference.getLine(), reference.getColumn(),
-    //                        loadNative(definition, (FunckyValue) field.get(
-    //                                clazz.getDeclaredConstructor(FunckyContext.class).newInstance(engine.getContext()))));
-    //            } else {
-    //                throw new SneakyCompilationException(new NativeFieldInvalidTypeException(reference));
-    //            }
-    //        } catch (final ClassNotFoundException e) {
-    //            throw new SneakyCompilationException(new NativeClassNotFoundException(reference));
-    //        } catch (final NoSuchFieldException e) {
-    //            throw new SneakyCompilationException(new NativeFieldNotFoundException(reference));
-    //        } catch (final NoSuchMethodException e) {
-    //            throw new SneakyCompilationException(new NativeConstructorNotFoundException(reference));
-    //        } catch (final ReflectiveOperationException e) {
-    //            throw new SneakyCompilationException(new NativeInstantiationException(reference, e.getMessage()));
-    //        }
-    //    }
-    //
-    //    private FunckyValue loadNative(final FunckyDefinition definition, final FunckyValue value) {
-    //        return (value instanceof HigherOrderFunction function)
-    //                ? new HigherOrderFunction(function.getType(), function.getOrder(),
-    //                new FunckyReference(engine, definition.file(), definition.name())) {
-    //            @Override
-    //            public FunckyValue apply(final List<FunckyExpression> arguments, final FunckyContext context) {
-    //                return function.apply(arguments, context);
-    //            }
-    //        } : value;
-    //    }
-    //
-    //    private URI resolvePrefix(final FunckyReference reference) {
-    //        final FunckyImport inport = engine.getContext().getImport(reference.getFile(), reference.getPrefix());
-    //        if (inport == null) {
-    //            throw new SneakyCompilationException(new UnboundPrefixException(reference));
-    //        }
-    //        return inport.namespace();
-    //    }
-    //
-    //    private FunckyList imposeType(final FunckyListType type, final FunckyExpression head, final FunckyExpression tail) {
-    //        return new FunckyList(engine.getContext(), type.getElement().eval(type.getContext()), head, (tail instanceof FunckyLiteral literal)
-    //                && (literal.eval(engine.getContext()) instanceof FunckyList list)
-    //                ? new FunckyLiteral(imposeType(type, list.getHead(), list.getTail())) : tail);
-    //    }
+        for (final FunckyDefinition definition : script.getDefinitions()) {
+            if (linked.definitions().containsKey(definition.name())) {
+                throw new NameAlreadyDefinedException(definition, script.getDefinitions().stream()
+                        .filter(def -> def.name().equals(definition.name()))
+                        .findFirst().get());
+            }
+            linked.definitions().put(definition.name(), definition.expression());
+        }
+        for (final FunckyDefinition definition : script.getDefinitions()) {
+            linked.types().put(definition.name(), new FunckyTypeVariable());
+            final FunckyType type = definition.expression().getType();
+            linked.types().put(definition.name(), type);
+            LOGGER.fine(TYPE.formatted(definition.name(), type));
+        }
+        LOGGER.fine(String.format(MESSAGE_END, script.getFile(), Duration.between(start, clock.instant()).toMillis()));
+        LOGGER.fine("");
+        return script;
+    }
 }

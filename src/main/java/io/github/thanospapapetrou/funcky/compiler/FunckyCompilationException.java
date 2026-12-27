@@ -12,7 +12,7 @@ import io.github.thanospapapetrou.funcky.compiler.tokenizer.exceptions.Tokenizer
 public sealed class FunckyCompilationException extends ScriptException
         permits TokenizerException, ParserException, LinkerException {
     public FunckyCompilationException(final IOException e) {
-        super(e);
+        super(e); // TODO add message?
     }
 
     protected FunckyCompilationException(final String message, final URI file, final int line, final int column) {

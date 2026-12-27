@@ -6,16 +6,17 @@ import javax.script.CompiledScript;
 import javax.script.ScriptContext;
 
 import io.github.thanospapapetrou.funcky.FunckyEngine;
+import io.github.thanospapapetrou.funcky.compiler.FunckyCompilationException;
 import io.github.thanospapapetrou.funcky.compiler.linker.exceptions.IllegalApplicationException;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 
 public abstract sealed class FunckyExpression extends CompiledScript
         permits FunckyLiteral, FunckyReference, FunckyApplication {
-    private final FunckyEngine engine;
-    private final URI file;
-    private final int line;
-    private final int column;
+    protected final FunckyEngine engine;
+    protected final URI file;
+    protected final int line;
+    protected final int column;
 
     protected FunckyExpression(final FunckyEngine engine, final URI file, final int line, final int column) {
         this.engine = engine;
@@ -41,7 +42,7 @@ public abstract sealed class FunckyExpression extends CompiledScript
         return column;
     }
 
-    public abstract FunckyType getType() throws IllegalApplicationException;
+    public abstract FunckyType getType() throws FunckyCompilationException;
 
     @Override
     public abstract FunckyValue eval(final ScriptContext context);

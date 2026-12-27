@@ -56,7 +56,9 @@ public class Parser {
             TokenType.LEFT_CURLY_BRACKET
     );
     private static final String IMPORT = "%1$sImport `%2$s` %3$s %4$d 1";
-    private static final String INDENTATION = "  ";
+    private static final String INDENTATION_INTERMEDIATE = "├ ";
+    private static final String INDENTATION_PREFIX = "│ ";
+    private static final String INDENTATION_FINAL = "└ ";
     private static final Logger LOGGER = Logger.getLogger(Parser.class.getName());
     private static final String MESSAGE_END = "Parsed `%1$s` in %2$d ms";
     private static final String MESSAGE_START = "Parsing `%1$s`...";
@@ -88,7 +90,7 @@ public class Parser {
                         ? null : parseComplexExpression(input, Set.of(TokenType.EOL));
         consume(input, TokenType.EOL);
         consume(input, TokenType.EOF);
-        log(expression, 0);
+        log(expression, 0, false);
         LOGGER.finer(MESSAGE_END.formatted(Linker.STDIN, Duration.between(start, clock.instant()).toMillis()));
         LOGGER.finer("");
         return expression;
@@ -272,25 +274,32 @@ public class Parser {
         throw new UnexpectedTokenException(token, new TreeSet<>(expected));
     }
 
-    private void log(final FunckyExpression expression, final int indentation) {
+    private void log(final FunckyExpression expression, final int indentation, final boolean intermediate) {
         if (expression != null) {
-            LOGGER.finer(EXPRESSION.formatted(INDENTATION.repeat(indentation), expression.getClass().getSimpleName(),
-                    expression, expression.getFile(), expression.getLine(), expression.getColumn()));
+            LOGGER.finer(EXPRESSION.formatted((indentation > 0)
+                            ? (INDENTATION_PREFIX.repeat(indentation - 1)
+                            + (intermediate ? INDENTATION_INTERMEDIATE : INDENTATION_FINAL)) : "",
+                    expression.getClass().getSimpleName(), expression, expression.getFile(), expression.getLine(),
+                    expression.getColumn()));
             if (expression instanceof FunckyApplication application) {
-                log(application.getFunction(), indentation + 1);
-                log(application.getArgument(), indentation + 1);
+                log(application.getFunction(), indentation + 1, true);
+                log(application.getArgument(), indentation + 1, false);
             }
         }
     }
 
     private void log(final FunckyScript script) {
         LOGGER.finer(SCRIPT.formatted(script.getFile()));
-        for (final FunckyImport imp : script.getImports()) {
-            LOGGER.finer(IMPORT.formatted(INDENTATION, imp, imp.file(), imp.line()));
+        for (int i = 0; i < script.getImports().size(); i++) {
+            LOGGER.finer(IMPORT.formatted(((i < script.getImports().size() - 1) || (!script.getDefinitions().isEmpty())
+                            ? INDENTATION_INTERMEDIATE : INDENTATION_FINAL), script.getImports().get(i),
+                    script.getImports().get(i).file(), script.getImports().get(i).line()));
         }
-        for (final FunckyDefinition definition : script.getDefinitions()) {
-            LOGGER.finer(DEFINITION.formatted(INDENTATION, definition, definition.file(), definition.line()));
-            log(definition.expression(), 2);
+        for (int i = 0; i < script.getImports().size(); i++) {
+            LOGGER.finer(DEFINITION.formatted((i < script.getDefinitions().size() - 1) ? INDENTATION_INTERMEDIATE
+                            : INDENTATION_FINAL, script.getDefinitions().get(i), script.getDefinitions().get(i).file(),
+                    script.getDefinitions().get(i).line()));
+            log(script.getDefinitions().get(i).expression(), 2, false);
         }
     }
 }

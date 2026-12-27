@@ -13,7 +13,7 @@ import io.github.thanospapapetrou.funcky.runtime.FunckyList;
 import io.github.thanospapapetrou.funcky.runtime.FunckyNumber;
 
 public class FunckyScript extends CompiledScript {
-    public static final String IT = "it";
+    public static final String IT = "$it";
     public static final String MAIN = "main";
 
     protected final FunckyEngine engine;

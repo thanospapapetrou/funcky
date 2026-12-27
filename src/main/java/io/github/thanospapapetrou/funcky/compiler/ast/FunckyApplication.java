@@ -2,6 +2,7 @@ package io.github.thanospapapetrou.funcky.compiler.ast;
 
 import javax.script.ScriptContext;
 
+import io.github.thanospapapetrou.funcky.compiler.FunckyCompilationException;
 import io.github.thanospapapetrou.funcky.compiler.linker.exceptions.IllegalApplicationException;
 import io.github.thanospapapetrou.funcky.runtime.FunckyFunction;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
@@ -31,7 +32,7 @@ public final class FunckyApplication extends FunckyExpression {
     }
 
     @Override
-    public FunckyType getType() throws IllegalApplicationException {
+    public FunckyType getType() throws FunckyCompilationException {
         final FunckyFunctionType type = (FunckyFunctionType) function.getType()
                 .unify(new FunckyFunctionType(new FunckyLiteral(argument.getType()),
                         new FunckyLiteral(new FunckyTypeVariable())));

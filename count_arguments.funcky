@@ -1,0 +1,7 @@
+l: "funcky:lists"
+
+foo = l.size
+bar = foo
+baz = bar
+main = baz
+

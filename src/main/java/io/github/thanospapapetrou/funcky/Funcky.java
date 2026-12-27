@@ -28,34 +28,36 @@ public class Funcky {
     private final FunckyEngine engine;
 
     public static void main(final String[] arguments) {
-        final Funcky funcky = new Funcky(arguments.length == 0);
         if (arguments.length == 0) {
-            funcky.readEvalPrintLoop();
+            logging();
+            new Funcky().readEvalPrintLoop();
         } else {
-            funcky.runScript(arguments[0], Arrays.copyOfRange(arguments, 1, arguments.length));
+            logging(); // TODO remove
+            new Funcky().runScript(arguments[0], Arrays.copyOfRange(arguments, 1, arguments.length));
         }
     }
 
-    public Funcky(final boolean logging) {
+    private static void logging() {
+        Map.of(
+                Tokenizer.class, Level.FINEST,
+                Parser.class, Level.FINER,
+                Linker.class, Level.FINE,
+                FunckyEngine.class, Level.INFO,
+                FunckyFactory.class, Level.CONFIG,
+                Funcky.class, Level.WARNING
+        ).forEach((clazz, level) -> {
+            final Logger logger = Logger.getLogger(clazz.getName());
+            logger.setLevel(level);
+            logger.setUseParentHandlers(false);
+            final ConsoleHandler handler = new ConsoleHandler();
+            handler.setLevel(level);
+            handler.setFormatter(new FunckyLogFormatter());
+            logger.addHandler(handler);
+        });
+    }
+
+    public Funcky() {
         this(new FunckyFactory().getScriptEngine());
-        if (logging) {
-            Map.of(
-                    Tokenizer.class, Level.FINEST,
-                    Parser.class, Level.FINER,
-                    Linker.class, Level.FINE,
-                    FunckyEngine.class, Level.INFO,
-                    FunckyFactory.class, Level.CONFIG,
-                    Funcky.class, Level.WARNING
-            ).forEach((clazz, level) -> {
-                final Logger logger = Logger.getLogger(clazz.getName());
-                logger.setLevel(level);
-                logger.setUseParentHandlers(false);
-                final ConsoleHandler handler = new ConsoleHandler();
-                handler.setLevel(level);
-                handler.setFormatter(new FunckyLogFormatter());
-                logger.addHandler(handler);
-            });
-        }
     }
 
     private Funcky(final FunckyEngine engine) {
