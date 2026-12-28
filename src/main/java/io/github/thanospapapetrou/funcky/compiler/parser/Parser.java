@@ -39,8 +39,6 @@ import io.github.thanospapapetrou.funcky.runtime.types.FunckyListType;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyTypeVariable;
 
 public class Parser {
-    private static final String DEFINITION = "%1$sDefinition `%2$s` %3$s %4$d 1";
-    private static final String EXPRESSION = "%1$s%2$s `%3$s` %4$s %5$d %6$d";
     private static final Set<TokenType> FIRST = Set.of(
             TokenType.BINARY_NUMBER,
             TokenType.OCTAL_NUMBER,
@@ -55,14 +53,17 @@ public class Parser {
             TokenType.LEFT_SQUARE_BRACKET,
             TokenType.LEFT_CURLY_BRACKET
     );
-    private static final String IMPORT = "%1$sImport `%2$s` %3$s %4$d 1";
+    private static final String INDENTATION_CONTINUE = "│ ";
+    private static final String INDENTATION_EMPTY = "  ";
     private static final String INDENTATION_INTERMEDIATE = "├ ";
-    private static final String INDENTATION_PREFIX = "│ ";
     private static final String INDENTATION_FINAL = "└ ";
+    private static final String LOG_DEFINITION = "Definition `%1$s` %2$s %3$d 1";
+    private static final String LOG_EXPRESSION = "%1$s `%2$s` %3$s %4$d %5$d";
+    private static final String LOG_IMPORT = "Import `%1$s` %2$s %3$d 1";
+    private static final String LOG_SCRIPT = "Script %1$s 1 1";
     private static final Logger LOGGER = Logger.getLogger(Parser.class.getName());
     private static final String MESSAGE_END = "Parsed `%1$s` in %2$d ms";
     private static final String MESSAGE_START = "Parsing `%1$s`...";
-    private static final String SCRIPT = "Script %1$s 1 1";
     private static final String TYPE_VARIABLE = "$_";
     private static final String UNEXPECTED_TOKEN = "Unexpected token `%1$s`";
 
@@ -90,7 +91,8 @@ public class Parser {
                         ? null : parseComplexExpression(input, Set.of(TokenType.EOL));
         consume(input, TokenType.EOL);
         consume(input, TokenType.EOF);
-        log(expression, 0, false);
+        log(expression)
+                .forEach(LOGGER::finer);
         LOGGER.finer(MESSAGE_END.formatted(Linker.STDIN, Duration.between(start, clock.instant()).toMillis()));
         LOGGER.finer("");
         return expression;
@@ -121,7 +123,8 @@ public class Parser {
                 case EOL:
                     break;
                 case EOF:
-                    log(script);
+                    log(script)
+                            .forEach(LOGGER::finer);
                     LOGGER.finer(MESSAGE_END.formatted(file, Duration.between(start, clock.instant()).toMillis()));
                     LOGGER.finer("");
                     return script;
@@ -274,32 +277,53 @@ public class Parser {
         throw new UnexpectedTokenException(token, new TreeSet<>(expected));
     }
 
-    private void log(final FunckyExpression expression, final int indentation, final boolean intermediate) {
+    private List<String> log(final FunckyExpression expression) {
+        final List<String> logs = new ArrayList<>();
         if (expression != null) {
-            LOGGER.finer(EXPRESSION.formatted((indentation > 0)
-                            ? (INDENTATION_PREFIX.repeat(indentation - 1)
-                            + (intermediate ? INDENTATION_INTERMEDIATE : INDENTATION_FINAL)) : "",
-                    expression.getClass().getSimpleName(), expression, expression.getFile(), expression.getLine(),
-                    expression.getColumn()));
+            logs.add(LOG_EXPRESSION.formatted(expression.getClass().getSimpleName(), expression, expression.getFile(),
+                    expression.getLine(), expression.getColumn()));
             if (expression instanceof FunckyApplication application) {
-                log(application.getFunction(), indentation + 1, true);
-                log(application.getArgument(), indentation + 1, false);
+                final List<String> functionLogs = log(application.getFunction());
+                logs.add(INDENTATION_INTERMEDIATE + functionLogs.getFirst());
+                for (int i = 1; i < functionLogs.size(); i++) {
+                    logs.add(INDENTATION_CONTINUE + functionLogs.get(i));
+                }
+                final List<String> argumentLogs = log(application.getArgument());
+                logs.add(INDENTATION_FINAL + argumentLogs.getFirst());
+                for (int i = 1; i < argumentLogs.size(); i++) {
+                    logs.add(INDENTATION_EMPTY + argumentLogs.get(i));
+                }
             }
         }
+        return logs;
     }
 
-    private void log(final FunckyScript script) {
-        LOGGER.finer(SCRIPT.formatted(script.getFile()));
-        for (int i = 0; i < script.getImports().size(); i++) {
-            LOGGER.finer(IMPORT.formatted(((i < script.getImports().size() - 1) || (!script.getDefinitions().isEmpty())
-                            ? INDENTATION_INTERMEDIATE : INDENTATION_FINAL), script.getImports().get(i),
+    private List<String> log(final FunckyScript script) {
+        final List<String> logs = new ArrayList<>();
+        logs.add(LOG_SCRIPT.formatted(script.getFile()));
+        for (int i = 0; i < script.getImports().size() - 1; i++) {
+            logs.add(INDENTATION_INTERMEDIATE + LOG_IMPORT.formatted(script.getImports().get(i),
                     script.getImports().get(i).file(), script.getImports().get(i).line()));
         }
-        for (int i = 0; i < script.getImports().size(); i++) {
-            LOGGER.finer(DEFINITION.formatted((i < script.getDefinitions().size() - 1) ? INDENTATION_INTERMEDIATE
-                            : INDENTATION_FINAL, script.getDefinitions().get(i), script.getDefinitions().get(i).file(),
+        logs.add((script.getDefinitions().isEmpty() ? INDENTATION_FINAL : INDENTATION_INTERMEDIATE)
+                + LOG_IMPORT.formatted(script.getImports().getLast(), script.getImports().getLast().file(),
+                script.getImports().getLast().line()));
+        for (int i = 0; i < script.getDefinitions().size() - 1; i++) {
+            logs.add(INDENTATION_INTERMEDIATE + LOG_DEFINITION.formatted(script.getDefinitions().get(i), script.getDefinitions().get(i).file(),
                     script.getDefinitions().get(i).line()));
-            log(script.getDefinitions().get(i).expression(), 2, false);
+            final List<String> expressionLogs = log(script.getDefinitions().get(i).expression());
+            logs.add(INDENTATION_CONTINUE + INDENTATION_FINAL + expressionLogs.getFirst());
+            for (int j = 1; j < expressionLogs.size(); j++) {
+                logs.add(INDENTATION_CONTINUE + INDENTATION_EMPTY + expressionLogs.get(j));
+            }
         }
+        logs.add(INDENTATION_FINAL + LOG_DEFINITION.formatted(script.getDefinitions().getLast(),
+                script.getDefinitions().getLast().file(), script.getDefinitions().getLast().line()));
+        final List<String> expressionLogs = log(script.getDefinitions().getLast().expression());
+        logs.add(INDENTATION_EMPTY + INDENTATION_FINAL + expressionLogs.getFirst());
+        for (int j = 1; j < expressionLogs.size(); j++) {
+            logs.add(INDENTATION_EMPTY + INDENTATION_EMPTY + expressionLogs.get(j));
+        }
+        return logs;
     }
 }
