@@ -9,6 +9,7 @@ import java.util.stream.IntStream;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpandedReference;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
+import io.github.thanospapapetrou.funcky.runtime.prelude.Types;
 
 public final class FunckySimpleType extends FunckyType {
     public static final FunckySimpleType TYPE = new FunckySimpleType("Type");
@@ -32,8 +33,7 @@ public final class FunckySimpleType extends FunckyType {
 
     @Override
     public FunckyExpression toExpression() {
-        return new FunckyExpandedReference(null, null, -1, -1, URI.create("funcky:types"), name);
-        // TODO
+        return new FunckyExpandedReference(Types.class, name);
     }
 
     @Override

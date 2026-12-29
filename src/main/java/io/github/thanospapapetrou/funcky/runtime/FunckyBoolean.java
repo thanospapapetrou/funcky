@@ -1,5 +1,8 @@
 package io.github.thanospapapetrou.funcky.runtime;
 
+import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpandedReference;
+import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
+import io.github.thanospapapetrou.funcky.runtime.prelude.Booleans;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckySimpleType;
 
 public final class FunckyBoolean extends FunckyValue {
@@ -12,9 +15,18 @@ public final class FunckyBoolean extends FunckyValue {
         this.value = value;
     }
 
+    public boolean getValue() {
+        return value;
+    }
+
     @Override
     public FunckySimpleType getType() {
         return FunckySimpleType.BOOLEAN;
+    }
+
+    @Override
+    public FunckyExpression toExpression() {
+        return new FunckyExpandedReference(Booleans.class, Boolean.toString(value));
     }
 
     @Override
@@ -25,10 +37,5 @@ public final class FunckyBoolean extends FunckyValue {
     @Override
     public int hashCode() {
         return Boolean.hashCode(value);
-    }
-
-    @Override
-    public String toString() {
-        return Boolean.toString(value);
     }
 }

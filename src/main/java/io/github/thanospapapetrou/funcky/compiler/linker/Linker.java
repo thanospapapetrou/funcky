@@ -8,6 +8,7 @@ import java.net.URISyntaxException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.logging.Logger;
 
@@ -23,6 +24,7 @@ import io.github.thanospapapetrou.funcky.compiler.ast.FunckyScript;
 import io.github.thanospapapetrou.funcky.compiler.linker.exceptions.NameAlreadyDefinedException;
 import io.github.thanospapapetrou.funcky.compiler.linker.exceptions.PrefixAlreadyBoundException;
 import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
+import io.github.thanospapapetrou.funcky.runtime.prelude.HigherOrderFunction;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyTypeVariable;
 
@@ -43,16 +45,19 @@ public class Linker {
 
     static {
         try {
-            STDIN = new URI(((String) FunckyFactory.CONTEXT.getAttribute(FunckyEngine.PARAMETER_SCHEME_PRELUDE,
-                    ScriptContext.GLOBAL_SCOPE)), "stdin", null);
+            STDIN = new URI(getPreludeScheme(), "stdin", null);
         } catch (final URISyntaxException e) {
             throw new ExceptionInInitializerError(e);
         }
     }
 
+    public static String getPreludeScheme() {
+        return (String) FunckyFactory.CONTEXT.getAttribute(FunckyEngine.PARAMETER_SCHEME_PRELUDE,
+                ScriptContext.GLOBAL_SCOPE);
+    }
+
     public static InputStream getScript(final URI script) throws IOException {
-        return script.getScheme().equals(FunckyFactory.CONTEXT.getAttribute(FunckyEngine.PARAMETER_SCHEME_PRELUDE,
-                ScriptContext.GLOBAL_SCOPE))
+        return script.getScheme().equals(getPreludeScheme())
                 ? Linker.class.getResourceAsStream(PRELUDE_SCRIPT.formatted(script.getSchemeSpecificPart(),
                 ((String[]) FunckyFactory.CONTEXT.getAttribute(FunckyEngine.PARAMETER_EXTENSIONS,
                         ScriptContext.GLOBAL_SCOPE))[0]))

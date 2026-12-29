@@ -6,7 +6,7 @@ import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyFunctionType;
 
 public abstract non-sealed class FunckyFunction extends FunckyValue implements Function<FunckyExpression, FunckyValue> {
-    private final FunckyFunctionType type;
+    protected final FunckyFunctionType type;
 
     protected FunckyFunction(final FunckyFunctionType type) {
         this.type = type;
