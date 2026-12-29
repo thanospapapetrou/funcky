@@ -1,5 +1,8 @@
 package io.github.thanospapapetrou.funcky.compiler.linker;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.time.Clock;
@@ -8,6 +11,10 @@ import java.time.Instant;
 import java.util.Locale;
 import java.util.logging.Logger;
 
+import javax.script.ScriptContext;
+
+import io.github.thanospapapetrou.funcky.FunckyEngine;
+import io.github.thanospapapetrou.funcky.FunckyFactory;
 import io.github.thanospapapetrou.funcky.compiler.FunckyCompilationException;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyDefinition;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
@@ -15,12 +22,12 @@ import io.github.thanospapapetrou.funcky.compiler.ast.FunckyImport;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyScript;
 import io.github.thanospapapetrou.funcky.compiler.linker.exceptions.NameAlreadyDefinedException;
 import io.github.thanospapapetrou.funcky.compiler.linker.exceptions.PrefixAlreadyBoundException;
+import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyType;
 import io.github.thanospapapetrou.funcky.runtime.types.FunckyTypeVariable;
 
 public class Linker {
     //    public static final Function<FunckyContext, FunckyFunctionType> MAIN_TYPE = FUNCTION(LIST(STRING), NUMBER);
-    public static final String SCHEME_FUNCKY = "funcky"; // TODO language name
     public static final String SCHEME_JAVA =
             System.getProperty("java.vm.specification.name").split(" ")[0].toLowerCase(Locale.ROOT);
     public static final URI STDIN;
@@ -36,10 +43,27 @@ public class Linker {
 
     static {
         try {
-            STDIN = new URI(SCHEME_FUNCKY, "stdin", null);
+            STDIN = new URI(((String) FunckyFactory.CONTEXT.getAttribute(FunckyEngine.PARAMETER_SCHEME_PRELUDE,
+                    ScriptContext.GLOBAL_SCOPE)), "stdin", null);
         } catch (final URISyntaxException e) {
             throw new ExceptionInInitializerError(e);
         }
+    }
+
+    public static InputStream getScript(final URI script) throws IOException {
+        return script.getScheme().equals(FunckyFactory.CONTEXT.getAttribute(FunckyEngine.PARAMETER_SCHEME_PRELUDE,
+                ScriptContext.GLOBAL_SCOPE))
+                ? Linker.class.getResourceAsStream(PRELUDE_SCRIPT.formatted(script.getSchemeSpecificPart(),
+                ((String[]) FunckyFactory.CONTEXT.getAttribute(FunckyEngine.PARAMETER_EXTENSIONS,
+                        ScriptContext.GLOBAL_SCOPE))[0]))
+                : script.toURL().openStream();
+
+    }
+
+    public static FunckyValue getNative(final URI namespace, final String name)
+            throws ReflectiveOperationException {
+        final Class<?> clazz = Class.forName(namespace.getSchemeSpecificPart());
+        return (FunckyValue) clazz.getDeclaredField(name).get(clazz.getDeclaredConstructor().newInstance());
     }
 
     public Linker(final Clock clock) {

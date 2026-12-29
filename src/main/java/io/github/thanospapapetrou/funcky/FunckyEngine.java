@@ -33,6 +33,8 @@ import io.github.thanospapapetrou.funcky.runtime.FunckyValue;
 public class FunckyEngine extends AbstractScriptEngine implements Compilable, Invocable {
     public static final String PARAMETER_EXTENSIONS = "io.github.thanospapapetrou.funcky.extensions";
     public static final String PARAMETER_MIME_TYPES = "io.github.thanospapapetrou.funcky.mime_types";
+    public static final String PARAMETER_SCHEME_NATIVE = "io.github.thanospapapetrou.funcky.scheme.native";
+    public static final String PARAMETER_SCHEME_PRELUDE = "io.github.thanospapapetrou.funcky.scheme.prelude";
     public static final String PARAMETER_THREADING = "THREADING";
     private static final Logger LOGGER = Logger.getLogger(FunckyEngine.class.getName());
     private static final String MESSAGE_COMPILATION = "Compilation finished in %1$d ms";
@@ -66,7 +68,7 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     }
 
     public FunckyScript compile(final URI script) throws FunckyCompilationException {
-        try (final InputStreamReader input = new InputStreamReader(script.toURL().openStream(), StandardCharsets.UTF_8)) { // TODO encoding
+        try (final InputStreamReader input = new InputStreamReader(Linker.getScript(script), StandardCharsets.UTF_8)) { // TODO encoding
             return compile(input, script, false);
         } catch (final IOException e) {
             throw new FunckyCompilationException(e);

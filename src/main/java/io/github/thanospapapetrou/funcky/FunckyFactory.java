@@ -3,6 +3,7 @@ package io.github.thanospapapetrou.funcky;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
 import java.util.logging.Logger;
 
@@ -20,7 +21,9 @@ public class FunckyFactory implements ScriptEngineFactory {
     private static final String CONFIG_NAMES = "Names: %1$s";
     private static final String CONFIG_THREADING = "Threading: %1$s";
     private static final String DELIMITER_PARAMETER = ",";
+    private static final String DELIMITER_SPECIFICATION = " ";
     private static final String DELIMITER_STATEMENT = "\n";
+    private static final String JAVA_SPECIFICATION = "java.specification.name";
     private static final Logger LOGGER = Logger.getLogger(FunckyFactory.class.getName());
     private static final String PARAMETERS = "/funcky.properties";
 
@@ -34,6 +37,12 @@ public class FunckyFactory implements ScriptEngineFactory {
                 CONTEXT.setAttribute(key.toString(), (values.length > 1) ? values : values[0],
                         ScriptContext.GLOBAL_SCOPE);
             }
+            CONTEXT.setAttribute(FunckyEngine.PARAMETER_SCHEME_PRELUDE,
+                    ((String) CONTEXT.getAttribute(FunckyEngine.LANGUAGE, ScriptContext.GLOBAL_SCOPE))
+                            .toLowerCase(Locale.ROOT), ScriptContext.GLOBAL_SCOPE);
+            CONTEXT.setAttribute(FunckyEngine.PARAMETER_SCHEME_NATIVE,
+                    System.getProperty(JAVA_SPECIFICATION).split(DELIMITER_SPECIFICATION)[0].toLowerCase(Locale.ROOT),
+                    ScriptContext.GLOBAL_SCOPE);
         } catch (final IOException e) {
             throw new ExceptionInInitializerError(e);
         }

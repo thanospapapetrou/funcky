@@ -2,7 +2,13 @@ package io.github.thanospapapetrou.funcky.compiler.ast;
 
 import java.net.URI;
 
+import javax.script.ScriptContext;
+
 import io.github.thanospapapetrou.funcky.FunckyEngine;
+import io.github.thanospapapetrou.funcky.FunckyFactory;
+import io.github.thanospapapetrou.funcky.compiler.FunckyCompilationException;
+import io.github.thanospapapetrou.funcky.compiler.linker.LinkedScript;
+import io.github.thanospapapetrou.funcky.compiler.linker.Linker;
 import io.github.thanospapapetrou.funcky.compiler.parser.EscapeHelper;
 
 public final class FunckyExpandedReference extends FunckyReference {
@@ -24,5 +30,17 @@ public final class FunckyExpandedReference extends FunckyReference {
     @Override
     protected URI getNamespace() {
         return namespace;
+    }
+
+    @Override
+    protected FunckyExpression getExpression() throws FunckyCompilationException {
+        try {
+            return namespace.getScheme().equals(FunckyFactory.CONTEXT.getAttribute(FunckyEngine.PARAMETER_SCHEME_NATIVE,
+                    ScriptContext.GLOBAL_SCOPE))
+                    ? new FunckyLiteral(engine, file, line, column, Linker.getNative(namespace, name))
+                    : super.getExpression();
+        } catch (final ReflectiveOperationException e) {
+            throw new RuntimeException(e); // TODO compilation exception
+        }
     }
 }
