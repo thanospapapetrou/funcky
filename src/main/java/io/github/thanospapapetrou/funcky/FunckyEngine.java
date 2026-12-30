@@ -25,6 +25,7 @@ import io.github.thanospapapetrou.funcky.compiler.ast.FunckyExpression;
 import io.github.thanospapapetrou.funcky.compiler.ast.FunckyScript;
 import io.github.thanospapapetrou.funcky.compiler.linker.Linker;
 import io.github.thanospapapetrou.funcky.compiler.parser.Parser;
+import io.github.thanospapapetrou.funcky.compiler.preprocessor.Preprocessor;
 import io.github.thanospapapetrou.funcky.compiler.tokenizer.TokenType;
 import io.github.thanospapapetrou.funcky.compiler.tokenizer.Tokenizer;
 import io.github.thanospapapetrou.funcky.runtime.FunckyNumber;
@@ -41,6 +42,7 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
 
     private final FunckyFactory factory;
     private final Linker linker;
+    private final Preprocessor preprocessor;
     private final Parser parser;
     private final Tokenizer tokenizer;
     private final Clock clock;
@@ -52,6 +54,7 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     private FunckyEngine(final FunckyFactory factory, final Clock clock) {
         this.factory = factory;
         this.linker = new Linker(clock);
+        this.preprocessor = new Preprocessor(this);
         this.parser = new Parser(this, clock);
         this.tokenizer = new Tokenizer(clock);
         this.clock = clock;
@@ -68,7 +71,8 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     }
 
     public FunckyScript compile(final URI script) throws FunckyCompilationException {
-        try (final InputStreamReader input = new InputStreamReader(Linker.getScript(script), StandardCharsets.UTF_8)) { // TODO encoding
+        try (final InputStreamReader input = new InputStreamReader(Linker.getScript(script),
+                StandardCharsets.UTF_8)) { // TODO encoding
             return compile(input, script, false);
         } catch (final IOException e) {
             throw new FunckyCompilationException(e);
@@ -78,9 +82,10 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     @Override
     public FunckyExpression compile(final String expression) throws FunckyCompilationException {
         final Instant start = clock.instant();
-        final FunckyExpression expr = linker.link(parser.parse(tokenizer.tokenize(expression).stream()
-                .filter(token -> token.type() != TokenType.COMMENT)
-                .collect(Collectors.toCollection(ArrayDeque::new)))); // TODO preprocessor
+        final FunckyExpression expr =
+                linker.link(preprocessor.preprocess(parser.parse(tokenizer.tokenize(expression).stream()
+                        .filter(token -> token.type() != TokenType.COMMENT)
+                        .collect(Collectors.toCollection(ArrayDeque::new)))));
         LOGGER.info(MESSAGE_COMPILATION.formatted(Duration.between(start, clock.instant()).toMillis()));
         return expr;
     }
@@ -98,9 +103,10 @@ public class FunckyEngine extends AbstractScriptEngine implements Compilable, In
     private FunckyScript compile(final Reader script, final URI file, final boolean main)
             throws FunckyCompilationException {
         final Instant start = clock.instant();
-        final FunckyScript scr = linker.link(parser.parse(tokenizer.tokenize(script, file).stream()
-                .filter(token -> token.type() != TokenType.COMMENT)
-                .collect(Collectors.toCollection(ArrayDeque::new)), file), main); // TODO preprocessor
+        final FunckyScript scr =
+                linker.link(preprocessor.preprocess(parser.parse(tokenizer.tokenize(script, file).stream()
+                        .filter(token -> token.type() != TokenType.COMMENT)
+                        .collect(Collectors.toCollection(ArrayDeque::new)), file)), main);
         LOGGER.info(MESSAGE_COMPILATION.formatted(Duration.between(start, clock.instant()).toMillis()));
         return scr;
     }

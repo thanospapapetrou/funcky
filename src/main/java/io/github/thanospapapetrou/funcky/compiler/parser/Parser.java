@@ -305,9 +305,11 @@ public class Parser {
             logs.add(INDENTATION_INTERMEDIATE + LOG_IMPORT.formatted(script.getImports().get(i),
                     script.getImports().get(i).file(), script.getImports().get(i).line()));
         }
-        logs.add((script.getDefinitions().isEmpty() ? INDENTATION_FINAL : INDENTATION_INTERMEDIATE)
-                + LOG_IMPORT.formatted(script.getImports().getLast(), script.getImports().getLast().file(),
-                script.getImports().getLast().line()));
+        if (!script.getImports().isEmpty()) {
+            logs.add((script.getDefinitions().isEmpty() ? INDENTATION_FINAL : INDENTATION_INTERMEDIATE)
+                    + LOG_IMPORT.formatted(script.getImports().getLast(), script.getImports().getLast().file(),
+                    script.getImports().getLast().line()));
+        }
         for (int i = 0; i < script.getDefinitions().size() - 1; i++) {
             logs.add(INDENTATION_INTERMEDIATE + LOG_DEFINITION.formatted(script.getDefinitions().get(i), script.getDefinitions().get(i).file(),
                     script.getDefinitions().get(i).line()));
@@ -317,12 +319,14 @@ public class Parser {
                 logs.add(INDENTATION_CONTINUE + INDENTATION_EMPTY + expressionLogs.get(j));
             }
         }
-        logs.add(INDENTATION_FINAL + LOG_DEFINITION.formatted(script.getDefinitions().getLast(),
-                script.getDefinitions().getLast().file(), script.getDefinitions().getLast().line()));
-        final List<String> expressionLogs = log(script.getDefinitions().getLast().expression());
-        logs.add(INDENTATION_EMPTY + INDENTATION_FINAL + expressionLogs.getFirst());
-        for (int j = 1; j < expressionLogs.size(); j++) {
-            logs.add(INDENTATION_EMPTY + INDENTATION_EMPTY + expressionLogs.get(j));
+        if (!script.getDefinitions().isEmpty()) {
+            logs.add(INDENTATION_FINAL + LOG_DEFINITION.formatted(script.getDefinitions().getLast(),
+                    script.getDefinitions().getLast().file(), script.getDefinitions().getLast().line()));
+            final List<String> expressionLogs = log(script.getDefinitions().getLast().expression());
+            logs.add(INDENTATION_EMPTY + INDENTATION_FINAL + expressionLogs.getFirst());
+            for (int j = 1; j < expressionLogs.size(); j++) {
+                logs.add(INDENTATION_EMPTY + INDENTATION_EMPTY + expressionLogs.get(j));
+            }
         }
         return logs;
     }

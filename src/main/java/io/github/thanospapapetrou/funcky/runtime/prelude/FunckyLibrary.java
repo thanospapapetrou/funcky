@@ -10,7 +10,7 @@ import io.github.thanospapapetrou.funcky.compiler.linker.Linker;
 import io.github.thanospapapetrou.funcky.runtime.FunckyNumber;
 
 public sealed class FunckyLibrary
-        permits Types, Booleans, Numbers, Lists, Commons {
+        permits Types, Booleans, Numbers, Lists, Combinators, Commons {
     private static final String ERROR_RESOLVING_NAMESPACE = "Error resolving namespace for library `%1$s`";
 
     public static URI getNamespace(final Class<? extends FunckyLibrary> library) {
